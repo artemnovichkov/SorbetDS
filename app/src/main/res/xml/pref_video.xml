@@ -70,6 +70,20 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_ambient_occlusion"
+            android:title="@string/video_ambient_occlusion"
+            android:summary="@string/video_ambient_occlusion_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
+            android:key="video_rim_light"
+            android:title="@string/video_rim_light"
+            android:summary="@string/video_rim_light_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="video_texture_upscaling"
             android:title="@string/video_texture_upscaling"
             android:summary="@string/video_texture_upscaling_summary"

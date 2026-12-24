@@ -1301,13 +1301,24 @@ class SharedPreferencesSettingsRepository(
         val directory = File(context.getExternalFilesDir(null) ?: context.filesDir, "textures").absolutePath
         fun flag(key: String, default: Boolean) = getOrCreatePreferenceSharedFlow(key) { preferences.getBoolean(key, default) }
 
-        return combine(
+        val flags = listOf(
             flag("video_texture_upscaling", false),
             flag("video_texture_dump", false),
             flag("video_texture_replacement", true),
             flag("video_widescreen", false),
-        ) { upscaling, dump, replacement, widescreen ->
-            EnhancementConfiguration(upscaling, dump, replacement, directory, widescreen)
+            flag("video_ambient_occlusion", false),
+            flag("video_rim_light", false),
+        )
+        return combine(flags) {
+            EnhancementConfiguration(
+                textureUpscaling = it[0],
+                textureDump = it[1],
+                textureReplacement = it[2],
+                textureDirectory = directory,
+                widescreen = it[3],
+                ambientOcclusion = it[4],
+                rimLight = it[5],
+            )
         }
     }
 

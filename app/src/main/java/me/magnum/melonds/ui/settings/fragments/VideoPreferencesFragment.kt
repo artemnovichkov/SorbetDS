@@ -535,7 +535,13 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
     private fun updateRendererPreferencesVisibility(renderer: VideoRenderer) {
         findPreference<PreferenceCategory>("video_vulkan_category")?.isVisible = renderer == VideoRenderer.VULKAN
-        listOf("video_texture_upscaling", "video_texture_replacement", "video_texture_dump").forEach {
+        listOf(
+            "video_ambient_occlusion",
+            "video_rim_light",
+            "video_texture_upscaling",
+            "video_texture_replacement",
+            "video_texture_dump",
+        ).forEach {
             findPreference<Preference>(it)?.isVisible = renderer == VideoRenderer.VULKAN || renderer == VideoRenderer.COMPUTE
         }
     }

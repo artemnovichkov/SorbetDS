@@ -430,6 +430,12 @@ generate_header \
   "$ROOT_DIR/melonDS-android-lib/src/GPU3D_Vulkan_GraphicsFogShaderData.h"
 
 generate_header \
+  "$ROOT_DIR/melonDS-android-lib/src/GPU3D_Vulkan_GraphicsShadingShader.frag" \
+  "frag" \
+  "melonDS_gpu3d_vulkan_graphics_shading_frag_spv" \
+  "$ROOT_DIR/melonDS-android-lib/src/GPU3D_Vulkan_GraphicsShadingShaderData.h"
+
+generate_header \
   "$ROOT_DIR/app/src/main/cpp/renderer/VulkanFaithfulShader.comp" \
   "comp" \
   "melonDS_android_vulkan_faithful_comp_spv" \

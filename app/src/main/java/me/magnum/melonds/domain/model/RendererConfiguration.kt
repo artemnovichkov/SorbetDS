@@ -12,6 +12,8 @@ data class EnhancementConfiguration(
     val textureReplacement: Boolean,
     val textureDirectory: String,
     val widescreen: Boolean,
+    val ambientOcclusion: Boolean,
+    val rimLight: Boolean,
 )
 
 data class RendererConfiguration(

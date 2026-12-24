@@ -6,6 +6,7 @@
 #endif
 #include "MelonDSAndroidConfiguration.h"
 #include "renderer/Renderer.h"
+#include "GPU3D_ScreenShading.h"
 #include "GPU3D_TexturePack.h"
 #include "GPU3D_TextureUpscaler.h"
 #include "GPU3D_Widescreen.h"
@@ -420,6 +421,9 @@ static void applyEnhancementConfiguration(JNIEnv* env, jobject enhancements)
     };
     melonDS::TextureUpscaler::SetEnabled(flag("textureUpscaling"));
     melonDS::Widescreen::SetEnabled(flag("widescreen"));
+    melonDS::ScreenShading::SetFlags(
+        (flag("ambientOcclusion") ? melonDS::ScreenShading::AmbientOcclusion : 0)
+        | (flag("rimLight") ? melonDS::ScreenShading::RimLight : 0));
 
     jstring directoryString = (jstring) env->GetObjectField(enhancements, env->GetFieldID(enhancementsClass, "textureDirectory", "Ljava/lang/String;"));
     const char* directory = env->GetStringUTFChars(directoryString, nullptr);
