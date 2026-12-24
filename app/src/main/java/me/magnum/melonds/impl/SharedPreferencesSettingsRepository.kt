@@ -1308,6 +1308,7 @@ class SharedPreferencesSettingsRepository(
             flag("video_widescreen", false),
             flag("video_ambient_occlusion", false),
             flag("video_rim_light", false),
+            flag("video_model_smoothing", false),
         )
         return combine(flags) {
             EnhancementConfiguration(
@@ -1318,6 +1319,7 @@ class SharedPreferencesSettingsRepository(
                 widescreen = it[3],
                 ambientOcclusion = it[4],
                 rimLight = it[5],
+                modelSmoothing = it[6],
             )
         }
     }

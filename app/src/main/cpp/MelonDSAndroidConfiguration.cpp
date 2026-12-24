@@ -6,6 +6,7 @@
 #endif
 #include "MelonDSAndroidConfiguration.h"
 #include "renderer/Renderer.h"
+#include "GPU3D_ModelSmoothing.h"
 #include "GPU3D_ScreenShading.h"
 #include "GPU3D_TexturePack.h"
 #include "GPU3D_TextureUpscaler.h"
@@ -421,6 +422,7 @@ static void applyEnhancementConfiguration(JNIEnv* env, jobject enhancements)
     };
     melonDS::TextureUpscaler::SetEnabled(flag("textureUpscaling"));
     melonDS::Widescreen::SetEnabled(flag("widescreen"));
+    melonDS::ModelSmoothing::SetEnabled(flag("modelSmoothing"));
     melonDS::ScreenShading::SetFlags(
         (flag("ambientOcclusion") ? melonDS::ScreenShading::AmbientOcclusion : 0)
         | (flag("rimLight") ? melonDS::ScreenShading::RimLight : 0));

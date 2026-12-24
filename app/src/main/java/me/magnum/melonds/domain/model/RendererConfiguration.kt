@@ -14,6 +14,7 @@ data class EnhancementConfiguration(
     val widescreen: Boolean,
     val ambientOcclusion: Boolean,
     val rimLight: Boolean,
+    val modelSmoothing: Boolean,
 )
 
 data class RendererConfiguration(

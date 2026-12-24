@@ -70,6 +70,13 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_model_smoothing"
+            android:title="@string/video_model_smoothing"
+            android:summary="@string/video_model_smoothing_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="video_ambient_occlusion"
             android:title="@string/video_ambient_occlusion"
             android:summary="@string/video_ambient_occlusion_summary"

@@ -535,6 +535,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
     private fun updateRendererPreferencesVisibility(renderer: VideoRenderer) {
         findPreference<PreferenceCategory>("video_vulkan_category")?.isVisible = renderer == VideoRenderer.VULKAN
+        findPreference<Preference>("video_model_smoothing")?.isVisible = renderer == VideoRenderer.VULKAN
         listOf(
             "video_ambient_occlusion",
             "video_rim_light",
