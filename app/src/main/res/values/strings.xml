@@ -368,6 +368,8 @@
     <string name="external_layout_restore_error">Failed to restore layout</string>
     <string name="video_texture_upscaling">Upscale textures 4x</string>
     <string name="video_texture_upscaling_summary">Sharpens low resolution textures of 3D models. Works with the Vulkan and Compute renderers.</string>
+    <string name="video_widescreen">Widescreen 16:9</string>
+    <string name="video_widescreen_summary">Widens the 3D view on the top screen. 2D graphics get stretched. Super Mario 64 DS (USA) is fully supported, in other games objects may disappear near the edges</string>
     <string name="video_texture_replacement">Replace textures</string>
     <string name="video_texture_replacement_summary">Loads PNG textures from Android/data/…/files/textures/&lt;game code&gt;/replace</string>
     <string name="video_texture_dump">Dump textures</string>

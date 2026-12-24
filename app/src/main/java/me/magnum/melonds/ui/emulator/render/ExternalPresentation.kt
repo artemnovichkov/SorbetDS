@@ -174,7 +174,13 @@ class ExternalPresentation(
         val hybridView = layoutView.getLayoutComponentView(LayoutComponent.HYBRID_SCREEN)
         val (hybridTopRect, hybridBottomRect) = hybridView?.let { splitHybridScreenRect(it.getRect()) } ?: (null to null)
         return ScreenPresentationAreas(
-            topScreenRect = topView?.getRect(),
+            topScreenRect = topView?.getRect()?.let {
+                if (currentRendererConfiguration?.widescreen == true) {
+                    it.toWidescreen(layoutView.width, sharesSurface = bottomView != null || hybridView != null)
+                } else {
+                    it
+                }
+            },
             bottomScreenRect = bottomView?.getRect(),
             topAlpha = topView?.baseAlpha ?: 1f,
             bottomAlpha = bottomView?.baseAlpha ?: 1f,

@@ -219,6 +219,8 @@
     <string name="external_layout_restore_error">Не удалось восстановить раскладку</string>
     <string name="video_texture_upscaling">Апскейл текстур 4x</string>
     <string name="video_texture_upscaling_summary">Делает чётче текстуры 3D-моделей. Работает с Vulkan и Compute.</string>
+    <string name="video_widescreen">Широкий экран 16:9</string>
+    <string name="video_widescreen_summary">Расширяет обзор в 3D на верхнем экране. 2D-графика растягивается. Полностью поддерживается Super Mario 64 DS (США), в других играх предметы у краёв могут пропадать</string>
     <string name="video_texture_replacement">Замена текстур</string>
     <string name="video_texture_replacement_summary">Загружает PNG-текстуры из Android/data/…/files/textures/&lt;код игры&gt;/replace</string>
     <string name="video_texture_dump">Дамп текстур</string>

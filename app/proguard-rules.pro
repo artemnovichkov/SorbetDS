@@ -23,6 +23,7 @@
 -keepclassmembers enum * { *; }
 
 -keep class me.magnum.melonds.domain.model.RendererConfiguration { *; }
+-keep class me.magnum.melonds.domain.model.EnhancementConfiguration { *; }
 -keep class me.magnum.melonds.domain.model.FirmwareConfiguration { *; }
 -keep class me.magnum.melonds.domain.model.EmulatorConfiguration { *; }
 -keep class me.magnum.melonds.domain.model.DldiSdCardConfiguration { *; }

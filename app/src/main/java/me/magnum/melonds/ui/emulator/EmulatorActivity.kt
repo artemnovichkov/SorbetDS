@@ -150,6 +150,7 @@ import me.magnum.melonds.ui.emulator.model.RetroAchievementsLoadStage
 import me.magnum.melonds.ui.emulator.model.VulkanCompileProgress
 import me.magnum.melonds.ui.emulator.model.VulkanPresentationConfig
 import me.magnum.melonds.ui.emulator.render.ChoreographerFrameRenderer
+import me.magnum.melonds.ui.emulator.render.toWidescreen
 import me.magnum.melonds.ui.emulator.render.ChoreographerFrameRendererFactory
 import me.magnum.melonds.ui.emulator.render.GamePanelActivity
 import me.magnum.melonds.ui.emulator.render.ExternalPresentation
@@ -2105,7 +2106,13 @@ open class EmulatorActivity : AppCompatActivity() {
         val hybridView = binding.viewLayoutControls.getLayoutComponentView(LayoutComponent.HYBRID_SCREEN)
         val (hybridTopRect, hybridBottomRect) = hybridView?.let { splitHybridScreenRect(it.getRect()) } ?: (null to null)
         return ScreenPresentationAreas(
-            topScreenRect = topView?.let { binding.viewLayoutControls.getPresetRect(topScreen) ?: it.getRect() },
+            topScreenRect = topView?.let { binding.viewLayoutControls.getPresetRect(topScreen) ?: it.getRect() }?.let {
+                if (currentRuntimeRendererConfiguration?.widescreen == true) {
+                    it.toWidescreen(binding.viewLayoutControls.width, sharesSurface = bottomView != null || hybridView != null)
+                } else {
+                    it
+                }
+            },
             bottomScreenRect = bottomView?.let { binding.viewLayoutControls.getPresetRect(bottomScreen) ?: it.getRect() },
             topAlpha = topView?.baseAlpha ?: 1f,
             bottomAlpha = bottomView?.baseAlpha ?: 1f,
