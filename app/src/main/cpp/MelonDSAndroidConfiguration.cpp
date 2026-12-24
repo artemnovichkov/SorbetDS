@@ -6,6 +6,7 @@
 #endif
 #include "MelonDSAndroidConfiguration.h"
 #include "renderer/Renderer.h"
+#include "GPU3D_TexturePack.h"
 #include "GPU3D_TextureUpscaler.h"
 
 namespace {
@@ -409,6 +410,26 @@ MelonDSAndroid::FirmwareConfiguration MelonDSAndroidConfiguration::buildFirmware
     return finalFirmwareConfiguration;
 }
 
+// Picked up by the texture cache of whichever renderer is running.
+static void applyTextureConfiguration(JNIEnv* env, jobject textures)
+{
+    jclass texturesClass = env->GetObjectClass(textures);
+    const auto flag = [&](const char* name) {
+        return env->GetBooleanField(textures, env->GetFieldID(texturesClass, name, "Z")) != 0;
+    };
+    melonDS::TextureUpscaler::SetEnabled(flag("upscalingEnabled"));
+
+    jstring directoryString = (jstring) env->GetObjectField(textures, env->GetFieldID(texturesClass, "directory", "Ljava/lang/String;"));
+    const char* directory = env->GetStringUTFChars(directoryString, nullptr);
+    if (directory != nullptr)
+    {
+        melonDS::TexturePack::Configure(directory, flag("dumpEnabled"), flag("replacementEnabled"));
+        env->ReleaseStringUTFChars(directoryString, directory);
+    }
+    env->DeleteLocalRef(directoryString);
+    env->DeleteLocalRef(texturesClass);
+}
+
 std::unique_ptr<MelonDSAndroid::RenderSettings> MelonDSAndroidConfiguration::buildRenderSettings(JNIEnv* env, MelonDSAndroid::Renderer renderer, jobject renderSettings) {
     jclass renderSettingsClass = env->GetObjectClass(renderSettings);
     jmethodID getResolutionScalingMethod = env->GetMethodID(renderSettingsClass, "getResolutionScaling", "()I");
@@ -422,9 +443,9 @@ std::unique_ptr<MelonDSAndroid::RenderSettings> MelonDSAndroidConfiguration::bui
     jboolean conservativeCoverageApplyRepeat = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "conservativeCoverageApplyRepeat", "Z"));
     jboolean conservativeCoverageApplyClamp = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "conservativeCoverageApplyClamp", "Z"));
     jboolean debug3dClearMagenta = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "debug3dClearMagenta", "Z"));
-    // Picked up by the texture cache of whichever renderer is running.
-    jboolean textureUpscalingEnabled = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "textureUpscalingEnabled", "Z"));
-    melonDS::TextureUpscaler::SetEnabled(textureUpscalingEnabled != 0);
+    jobject textures = env->GetObjectField(renderSettings, env->GetFieldID(renderSettingsClass, "textures", "Lme/magnum/melonds/domain/model/TextureConfiguration;"));
+    applyTextureConfiguration(env, textures);
+    env->DeleteLocalRef(textures);
     jobject videoFilteringObject = env->GetObjectField(renderSettings, env->GetFieldID(renderSettingsClass, "videoFiltering", "Lme/magnum/melonds/domain/model/VideoFiltering;"));
     jint videoFilteringOrdinal = 0;
     (void)getEnumOrdinal(env, videoFilteringObject, &videoFilteringOrdinal);

@@ -51,6 +51,7 @@ import me.magnum.melonds.domain.model.FpsCounterPosition
 import me.magnum.melonds.domain.model.MacAddress
 import me.magnum.melonds.domain.model.MicSource
 import me.magnum.melonds.domain.model.RendererConfiguration
+import me.magnum.melonds.domain.model.TextureConfiguration
 import me.magnum.melonds.domain.model.RetroArchShaderConfiguration
 import me.magnum.melonds.domain.model.RetroArchShaderSourceResolution
 import me.magnum.melonds.domain.model.RomIconFiltering
@@ -182,7 +183,7 @@ class SharedPreferencesSettingsRepository(
         val filtering: VideoFiltering,
         val threadedRenderingEnabled: Boolean,
         val resolutionScaling: Int,
-        val textureUpscalingEnabled: Boolean,
+        val textures: TextureConfiguration,
         val rendererDebugToolsEnabled: Boolean,
         val rendererDebugBgObjEnabled: Boolean,
         val rendererDebugLatchTraceEnabled: Boolean,
@@ -212,14 +213,14 @@ class SharedPreferencesSettingsRepository(
                 getVideoFiltering(),
                 isThreadedRenderingEnabled(),
                 getVideoInternalResolutionScaling(),
-                isTextureUpscalingEnabled(),
-            ) { renderer, filtering, threadedRenderingEnabled, resolutionScaling, textureUpscalingEnabled ->
+                getTextureConfiguration(),
+            ) { renderer, filtering, threadedRenderingEnabled, resolutionScaling, textures ->
                 CoreRenderConfigurationInputs(
                     renderer,
                     filtering,
                     threadedRenderingEnabled,
                     resolutionScaling,
-                    textureUpscalingEnabled,
+                    textures,
                     rendererDebugToolsEnabled = false,
                     rendererDebugBgObjEnabled = false,
                     rendererDebugLatchTraceEnabled = false,
@@ -300,7 +301,7 @@ class SharedPreferencesSettingsRepository(
                 renderInputs.coverageFix.applyRepeat,
                 renderInputs.coverageFix.applyClamp,
                 renderInputs.coverageFix.debugClearMagenta,
-                renderInputs.core.textureUpscalingEnabled,
+                renderInputs.core.textures,
                 if (effectiveFiltering == VideoFiltering.RETROARCH) retroArchShader else EmptyRetroArchShaderConfiguration,
             )
         }.conflate().shareIn(preferencesCoroutineScope, SharingStarted.Lazily, replay = 1)
@@ -1296,10 +1297,15 @@ class SharedPreferencesSettingsRepository(
         }
     }
 
-    private fun isTextureUpscalingEnabled(): Flow<Boolean> {
-        return getOrCreatePreferenceSharedFlow("video_texture_upscaling") {
-            preferences.getBoolean("video_texture_upscaling", false)
-        }
+    private fun getTextureConfiguration(): Flow<TextureConfiguration> {
+        val directory = File(context.getExternalFilesDir(null) ?: context.filesDir, "textures").absolutePath
+        fun flag(key: String, default: Boolean) = getOrCreatePreferenceSharedFlow(key) { preferences.getBoolean(key, default) }
+
+        return combine(
+            flag("video_texture_upscaling", false),
+            flag("video_texture_dump", false),
+            flag("video_texture_replacement", true),
+        ) { upscaling, dump, replacement -> TextureConfiguration(upscaling, dump, replacement, directory) }
     }
 
     override fun isRendererDebugToolsEnabled(): Flow<Boolean> {

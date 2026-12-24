@@ -70,6 +70,20 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_texture_replacement"
+            android:title="@string/video_texture_replacement"
+            android:summary="@string/video_texture_replacement_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="true" />
+
+    <SwitchPreference
+            android:key="video_texture_dump"
+            android:title="@string/video_texture_dump"
+            android:summary="@string/video_texture_dump_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="enable_threaded_rendering"
             android:title="@string/threaded_rendering"
             android:summary="@string/threaded_rendering_summary"

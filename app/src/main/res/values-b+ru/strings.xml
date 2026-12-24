@@ -219,6 +219,10 @@
     <string name="external_layout_restore_error">Не удалось восстановить раскладку</string>
     <string name="video_texture_upscaling">Апскейл текстур 4x</string>
     <string name="video_texture_upscaling_summary">Делает чётче текстуры 3D-моделей. Работает с Vulkan и Compute.</string>
+    <string name="video_texture_replacement">Замена текстур</string>
+    <string name="video_texture_replacement_summary">Загружает PNG-текстуры из Android/data/…/files/textures/&lt;код игры&gt;/replace</string>
+    <string name="video_texture_dump">Дамп текстур</string>
+    <string name="video_texture_dump_summary">Сохраняет текстуры игры в Android/data/…/files/textures/&lt;код игры&gt;/dump</string>
     <string name="threaded_rendering">Рендеринг в отдельном потоке</string>
     <string name="fps_counter_position">Отображение счётчика кадров</string>
     <string name="threaded_rendering_summary">Повышает производительность в 3D-играх, но может вызывать ошибки рендеринга.</string>

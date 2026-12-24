@@ -6,6 +6,13 @@ internal fun resolveThreadedRendering(renderer: VideoRenderer, requested: Boolea
     VideoRenderer.OPENGL, VideoRenderer.COMPUTE -> false
 }
 
+data class TextureConfiguration(
+    val upscalingEnabled: Boolean,
+    val dumpEnabled: Boolean,
+    val replacementEnabled: Boolean,
+    val directory: String,
+)
+
 data class RendererConfiguration(
     val renderer: VideoRenderer,
     val videoFiltering: VideoFiltering,
@@ -20,7 +27,7 @@ data class RendererConfiguration(
     val conservativeCoverageApplyRepeat: Boolean,
     val conservativeCoverageApplyClamp: Boolean,
     val debug3dClearMagenta: Boolean,
-    val textureUpscalingEnabled: Boolean,
+    val textures: TextureConfiguration,
     val retroArchShader: RetroArchShaderConfiguration,
 ) {
 

@@ -368,6 +368,10 @@
     <string name="external_layout_restore_error">Failed to restore layout</string>
     <string name="video_texture_upscaling">Upscale textures 4x</string>
     <string name="video_texture_upscaling_summary">Sharpens low resolution textures of 3D models. Works with the Vulkan and Compute renderers.</string>
+    <string name="video_texture_replacement">Replace textures</string>
+    <string name="video_texture_replacement_summary">Loads PNG textures from Android/data/…/files/textures/&lt;game code&gt;/replace</string>
+    <string name="video_texture_dump">Dump textures</string>
+    <string name="video_texture_dump_summary">Saves the textures the game uses to Android/data/…/files/textures/&lt;game code&gt;/dump</string>
     <string name="threaded_rendering">Threaded rendering</string>
     <string name="fps_counter_position">FPS counter position</string>
     <string name="threaded_rendering_summary">Improves performance on 3D games when enabled but may cause graphical glitches.</string>
