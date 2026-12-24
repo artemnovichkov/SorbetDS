@@ -182,6 +182,7 @@ class SharedPreferencesSettingsRepository(
         val filtering: VideoFiltering,
         val threadedRenderingEnabled: Boolean,
         val resolutionScaling: Int,
+        val textureUpscalingEnabled: Boolean,
         val rendererDebugToolsEnabled: Boolean,
         val rendererDebugBgObjEnabled: Boolean,
         val rendererDebugLatchTraceEnabled: Boolean,
@@ -211,12 +212,14 @@ class SharedPreferencesSettingsRepository(
                 getVideoFiltering(),
                 isThreadedRenderingEnabled(),
                 getVideoInternalResolutionScaling(),
-            ) { renderer, filtering, threadedRenderingEnabled, resolutionScaling ->
+                isTextureUpscalingEnabled(),
+            ) { renderer, filtering, threadedRenderingEnabled, resolutionScaling, textureUpscalingEnabled ->
                 CoreRenderConfigurationInputs(
                     renderer,
                     filtering,
                     threadedRenderingEnabled,
                     resolutionScaling,
+                    textureUpscalingEnabled,
                     rendererDebugToolsEnabled = false,
                     rendererDebugBgObjEnabled = false,
                     rendererDebugLatchTraceEnabled = false,
@@ -297,6 +300,7 @@ class SharedPreferencesSettingsRepository(
                 renderInputs.coverageFix.applyRepeat,
                 renderInputs.coverageFix.applyClamp,
                 renderInputs.coverageFix.debugClearMagenta,
+                renderInputs.core.textureUpscalingEnabled,
                 if (effectiveFiltering == VideoFiltering.RETROARCH) retroArchShader else EmptyRetroArchShaderConfiguration,
             )
         }.conflate().shareIn(preferencesCoroutineScope, SharingStarted.Lazily, replay = 1)
@@ -1289,6 +1293,12 @@ class SharedPreferencesSettingsRepository(
     override fun isThreadedRenderingEnabled(): Flow<Boolean> {
         return getOrCreatePreferenceSharedFlow("enable_threaded_rendering") {
             preferences.getBoolean("enable_threaded_rendering", true)
+        }
+    }
+
+    private fun isTextureUpscalingEnabled(): Flow<Boolean> {
+        return getOrCreatePreferenceSharedFlow("video_texture_upscaling") {
+            preferences.getBoolean("video_texture_upscaling", false)
         }
     }
 

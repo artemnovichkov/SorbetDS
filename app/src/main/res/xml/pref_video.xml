@@ -63,6 +63,13 @@
             android:defaultValue="1"/>
 
     <SwitchPreference
+            android:key="video_texture_upscaling"
+            android:title="@string/video_texture_upscaling"
+            android:summary="@string/video_texture_upscaling_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="enable_threaded_rendering"
             android:title="@string/threaded_rendering"
             android:summary="@string/threaded_rendering_summary"

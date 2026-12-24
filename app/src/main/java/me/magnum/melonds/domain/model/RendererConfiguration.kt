@@ -20,6 +20,7 @@ data class RendererConfiguration(
     val conservativeCoverageApplyRepeat: Boolean,
     val conservativeCoverageApplyClamp: Boolean,
     val debug3dClearMagenta: Boolean,
+    val textureUpscalingEnabled: Boolean,
     val retroArchShader: RetroArchShaderConfiguration,
 ) {
 

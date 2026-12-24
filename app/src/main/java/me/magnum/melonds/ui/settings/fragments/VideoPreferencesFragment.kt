@@ -362,7 +362,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     allFilteringValues = allFilteringValues,
                     allFilteringEntries = allFilteringEntries,
                 )
-                updateVulkanDrsPreferenceState(newRenderer)
+                updateRendererPreferencesVisibility(newRenderer)
                 updateVulkanDriverPreferenceState(
                     renderer = newRenderer,
                     category = vulkanDriverCategory,
@@ -391,7 +391,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         helper.bindPreferenceSummaryToValue(retroArchShaderPresetPreference)
         retroArchShaderParametersPreference?.let { helper.bindPreferenceSummaryToValue(it) }
 
-        updateVulkanDrsPreferenceState(enumValueOfIgnoreCase(rendererPreference.value))
+        updateRendererPreferencesVisibility(enumValueOfIgnoreCase(rendererPreference.value))
         setupVulkanDriverPreferences(
             renderer = enumValueOfIgnoreCase(rendererPreference.value),
             category = vulkanDriverCategory,
@@ -533,8 +533,10 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         )
     }
 
-    private fun updateVulkanDrsPreferenceState(renderer: VideoRenderer) {
+    private fun updateRendererPreferencesVisibility(renderer: VideoRenderer) {
         findPreference<PreferenceCategory>("video_vulkan_category")?.isVisible = renderer == VideoRenderer.VULKAN
+        findPreference<Preference>("video_texture_upscaling")?.isVisible =
+            renderer == VideoRenderer.VULKAN || renderer == VideoRenderer.COMPUTE
     }
 
     private fun updateVulkanDriverPreferenceState(

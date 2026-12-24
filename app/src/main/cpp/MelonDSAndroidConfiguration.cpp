@@ -6,6 +6,7 @@
 #endif
 #include "MelonDSAndroidConfiguration.h"
 #include "renderer/Renderer.h"
+#include "GPU3D_TextureUpscaler.h"
 
 namespace {
 
@@ -421,6 +422,9 @@ std::unique_ptr<MelonDSAndroid::RenderSettings> MelonDSAndroidConfiguration::bui
     jboolean conservativeCoverageApplyRepeat = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "conservativeCoverageApplyRepeat", "Z"));
     jboolean conservativeCoverageApplyClamp = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "conservativeCoverageApplyClamp", "Z"));
     jboolean debug3dClearMagenta = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "debug3dClearMagenta", "Z"));
+    // Picked up by the texture cache of whichever renderer is running.
+    jboolean textureUpscalingEnabled = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "textureUpscalingEnabled", "Z"));
+    melonDS::TextureUpscaler::SetEnabled(textureUpscalingEnabled != 0);
     jobject videoFilteringObject = env->GetObjectField(renderSettings, env->GetFieldID(renderSettingsClass, "videoFiltering", "Lme/magnum/melonds/domain/model/VideoFiltering;"));
     jint videoFilteringOrdinal = 0;
     (void)getEnumOrdinal(env, videoFilteringObject, &videoFilteringOrdinal);

@@ -217,6 +217,8 @@
     <string name="internal_layout_restore_error">Не удалось восстановить внутреннюю раскладку</string>
     <string name="external_layout_restore_success">Раскладка восстановлена.</string>
     <string name="external_layout_restore_error">Не удалось восстановить раскладку</string>
+    <string name="video_texture_upscaling">Апскейл текстур 4x</string>
+    <string name="video_texture_upscaling_summary">Делает чётче текстуры 3D-моделей. Работает с Vulkan и Compute.</string>
     <string name="threaded_rendering">Рендеринг в отдельном потоке</string>
     <string name="fps_counter_position">Отображение счётчика кадров</string>
     <string name="threaded_rendering_summary">Повышает производительность в 3D-играх, но может вызывать ошибки рендеринга.</string>
