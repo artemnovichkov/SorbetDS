@@ -57,7 +57,7 @@ android {
         manifestPlaceholders["appName"] = "@string/app_name"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
+            abiFilters.add("arm64-v8a")
         }
         externalNativeBuild {
             cmake {
@@ -85,7 +85,7 @@ android {
             applicationIdSuffix = ".dev"
             externalNativeBuild {
                 cmake {
-                    arguments("-DMELONDS_ANDROID_DEBUG_BUILD=1")
+                    arguments("-DMELONDS_ANDROID_DEBUG_BUILD=1", "-DCMAKE_BUILD_TYPE=RelWithDebInfo")
                 }
             }
         }
@@ -252,18 +252,6 @@ val librashaderAbiTargets = listOf(
         rustTarget = "aarch64-linux-android",
         ndkLibTriple = "aarch64-linux-android",
         clangPrefix = "aarch64-linux-android",
-    ),
-    LibrashaderAbiTarget(
-        abi = "armeabi-v7a",
-        rustTarget = "armv7-linux-androideabi",
-        ndkLibTriple = "arm-linux-androideabi",
-        clangPrefix = "armv7a-linux-androideabi",
-    ),
-    LibrashaderAbiTarget(
-        abi = "x86_64",
-        rustTarget = "x86_64-linux-android",
-        ndkLibTriple = "x86_64-linux-android",
-        clangPrefix = "x86_64-linux-android",
     ),
 )
 

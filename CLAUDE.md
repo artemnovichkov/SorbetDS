@@ -28,7 +28,7 @@
 
 Один этап – примерно одна сессия и свой коммит. Готово = скриншоты до/после с Thor и скорость без просадок. Иначе откат.
 
-- [ ] **0. Сборка без изменений.** Поставить рядом с основным приложением, замерить fps на Compute и Vulkan. Если Compute на Thor не тянет или глючит, этап 1 делать сразу на Vulkan.
+- [x] **0. Сборка без изменений.** Поставить рядом с основным приложением, замерить fps на Compute и Vulkan. Если Compute на Thor не тянет или глючит, этап 1 делать сразу на Vulkan.
 - [ ] **1. Апскейл текстур 4x**, стиль чёткий. Прототип в Compute, потом Vulkan. Выключатель в настройках.
 - [ ] **2. Дамп и замена текстур по хешу**: PNG-паки по ID игры.
 - [ ] **3. Широкий экран 16:9** на верхнем экране: матрица проекции + патчи под игру (игра отсекает то, что за кадром).
@@ -47,12 +47,26 @@
 
 ## Сборка
 
-Нужно: JDK 21, Android SDK (platform 36), NDK `30.0.16248370`, CMake 3.22.1, Rust через rustup (для librashader). На 25.12.2026 на Mac ничего из этого нет, кроме более новых openjdk и cmake из Homebrew. Лицензии SDK принимает пользователь. На диске ~33 ГБ свободно.
+Стоит с 25.12.2026: `openjdk@21` и `android-commandlinetools` из Homebrew, SDK в `/opt/homebrew/share/android-commandlinetools` (platform 36, build-tools 36.0.0, NDK `30.0.16248370`, CMake 3.22.1, лицензия `android-sdk-license` принята), Rust stable + `aarch64-linux-android`. `sdk.dir` – в `local.properties` (не в git). Чистая сборка ~9 мин.
 
 ```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 ./gradlew :app:assembleGitHubProdDebug
 ```
 
 - APK: `app/build/outputs/apk/gitHubProd/debug`, ID `me.magnum.melondualds.dev` – ставится рядом с основным.
-- По умолчанию собираются три ABI. Нам нужен только `arm64-v8a`: урезать и в `abiFilters`, и в `librashaderAbiTargets` (`app/build.gradle.kts`).
-- `-O3` и LTO в `app/CMakeLists.txt` включены только для `RelWithDebInfo`; обычный debug, скорее всего, медленный. Для замеров fps: debug-вариант с `-DCMAKE_BUILD_TYPE=RelWithDebInfo` или release со своим ключом и суффиксом `.dev` (без суффикса ID совпадёт с основным эмулятором).
+- Собирается только `arm64-v8a`. Debug идёт с `RelWithDebInfo` (`-O3`, LTO), годится для замеров.
+- Сборка перегенерирует 3 заголовка `GPU3D_Vulkan_*FastModulate*FragmentData.h` в сабмодуле: другая версия `glslc` (сливает mul+add в fma). Если шейдеры не правились – `git checkout` этих файлов, не коммитить.
+
+## Замеры
+
+`setprop debug.melonds.frame_timing N` (1–16000) до запуска: после N кадров CSV в `files/frame-timing-*.csv` (читать через `run-as`), `workNs` – время кадра без ожидания лимита. GPU: `/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage`. Ускорение на Vulkan пропускает рендер: его fps с Compute не сравнивать.
+
+Этап 0, Super Mario 64 DS, вступление, 4x, frameskip off, 1000 кадров:
+
+| | fps | кадр p50 / p95 / p99, мс | GPU на 401 МГц |
+|---|---|---|---|
+| Compute | 60,0 | 9,3 / 14,5 / 15,7 | 39% |
+| Vulkan | 59,6 | 5,2 / 6,6 / 9,6 | 75% |
+
+Compute без лимита ~93 fps. Бюджет кадра 16,7 мс: у Compute на p95 остаётся ~2 мс, для апскейла на CPU мало.
