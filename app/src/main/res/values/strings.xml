@@ -370,6 +370,8 @@
     <string name="video_texture_upscaling_summary">Sharpens low resolution textures of 3D models. Works with the Vulkan and Compute renderers.</string>
     <string name="video_widescreen">Widescreen 16:9</string>
     <string name="video_widescreen_summary">Widens the 3D view on the top screen. 2D graphics get stretched. Super Mario 64 DS (USA) is fully supported, in other games objects may disappear near the edges</string>
+    <string name="video_frame_interpolation">60 fps</string>
+    <string name="video_frame_interpolation_summary">Adds frames in between to games which run at 30 or 20 fps. Controls react one frame later. Vulkan only</string>
     <string name="video_model_smoothing">Smooth models</string>
     <string name="video_model_smoothing_summary">Rounds off characters and objects. Vulkan only</string>
     <string name="video_ambient_occlusion">Ambient occlusion</string>

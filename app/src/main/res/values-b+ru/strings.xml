@@ -221,6 +221,8 @@
     <string name="video_texture_upscaling_summary">Делает чётче текстуры 3D-моделей. Работает с Vulkan и Compute.</string>
     <string name="video_widescreen">Широкий экран 16:9</string>
     <string name="video_widescreen_summary">Расширяет обзор в 3D на верхнем экране. 2D-графика растягивается. Полностью поддерживается Super Mario 64 DS (США), в других играх предметы у краёв могут пропадать</string>
+    <string name="video_frame_interpolation">60 кадров в секунду</string>
+    <string name="video_frame_interpolation_summary">Дорисовывает промежуточные кадры в играх с 30 и 20 кадрами. Управление отстаёт на один кадр. Только Vulkan</string>
     <string name="video_model_smoothing">Сглаживание моделей</string>
     <string name="video_model_smoothing_summary">Скругляет персонажей и предметы. Только Vulkan</string>
     <string name="video_ambient_occlusion">Затенение углов (AO)</string>

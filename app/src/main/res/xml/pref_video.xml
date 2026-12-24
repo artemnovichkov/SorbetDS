@@ -70,6 +70,13 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_frame_interpolation"
+            android:title="@string/video_frame_interpolation"
+            android:summary="@string/video_frame_interpolation_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="video_model_smoothing"
             android:title="@string/video_model_smoothing"
             android:summary="@string/video_model_smoothing_summary"
