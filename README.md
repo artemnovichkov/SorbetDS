@@ -1,164 +1,111 @@
-# WatermelonDS
-
 <p align="center">
-  <img src=".github/images/readme/readme-header.png" width="900" alt="WatermelonDS — Nintendo DS and DSi on Android" />
+  <img src=".github/images/readme/icon.png" width="128" alt="SorbetDS icon: an ice lolly, pixels on the left, smooth on the right" />
 </p>
 
-A controller-first Nintendo DS and DSi emulator for Android focused on faithful emulation, with a Vulkan renderer, local multiplayer, and layouts for foldables and dual-screen handhelds. Built on [melonDS](https://melonds.kuribo64.net/) and [melonDS Android](https://github.com/rafaelvcaetano/melonDS-android).
+<h1 align="center">SorbetDS</h1>
 
-<p align="center">
-  <a href="https://github.com/SapphireRhodonite/WatermelonDS/releases/latest"><img src=".github/images/readme/github-download-apk.png" width="147" alt="Download APK on GitHub" /></a>
-  <a href="https://play.google.com/apps/testing/me.magnum.melondualds.playstore"><img src=".github/images/readme/play.png" width="147" alt="Play beta" /></a>
-  <a href="#install-and-update"><img src=".github/images/readme/obtainium-official.png" width="147" alt="Get it on Obtainium" /></a>
-  <a href="https://github.com/SapphireRhodonite/WatermelonDS/issues/new/choose"><img src=".github/images/readme/report.png" width="147" alt="Report a bug" /></a>
-</p>
+<p align="center">Remastering Nintendo DS games on the fly. An experiment for one handheld, the AYN Thor.</p>
 
-[Install and update](#install-and-update) · [Quick start](#quick-start) · [Release notes](https://github.com/SapphireRhodonite/WatermelonDS/releases) · [Build from source](#building)
+![Phantom Hourglass, the original on the left and SorbetDS on the right](.github/images/readme/zelda.webp)
+![Super Mario 64 DS, the original on the left and SorbetDS on the right](.github/images/readme/mario.webp)
+![Animal Crossing: Wild World, the original on the left and SorbetDS on the right](.github/images/readme/animal-crossing.webp)
 
-<p align="center">
-  <img src=".github/images/readme/library.jpg" width="255" alt="WatermelonDS game library showing Mario Kart DS and Phantom Hourglass" />
-  <img src=".github/images/readme/mario-kart-ds.jpg" width="255" alt="Mario Kart DS title menu and touch controls in WatermelonDS" />
-</p>
+SorbetDS is a fork of [WatermelonDS](https://github.com/SapphireRhodonite/WatermelonDS), an Android emulator based on [melonDS](https://github.com/melonDS-emu/melonDS). It changes how the game is drawn while it runs: the ROM stays as it is, and no game art is included. Every improvement is a separate switch in the video settings, off by default.
 
-## Install and update
+## Before you try it
 
-| Channel | How to get it |
-| --- | --- |
-| **GitHub APK** | Open the [latest stable release](https://github.com/SapphireRhodonite/WatermelonDS/releases/latest) and download the APK from **Assets**, not the source archive. |
-| **Obtainium** | Install [Obtainium](https://github.com/ImranR98/Obtainium), choose **Add App**, and paste `https://github.com/SapphireRhodonite/WatermelonDS`. Use the GitHub APK and leave pre-releases off for stable updates. |
-| **Google Play** | [Request access to the closed beta group](https://groups.google.com/g/sapphire-lair-play-beta/about), then [join the WatermelonDS test](https://play.google.com/apps/testing/me.magnum.melondualds.playstore) from the same Google account. |
+- **It is tested on one device**, the AYN Thor (Snapdragon 8 Gen 2, Adreno 740, Android 13). Other devices may be slow or show a wrong picture.
+- **It is tuned for three games, USA versions only:** Super Mario 64 DS, Phantom Hourglass and Animal Crossing: Wild World. Other games get the general features only.
+- **It is an experiment.** There is no APK, and I do not promise support. For everyday play use [WatermelonDS](https://github.com/SapphireRhodonite/WatermelonDS).
+- You need your own copies of the games. Please do not ask for ROMs.
 
-GitHub and Google Play use different app IDs. Both can be installed, but Android treats them as separate apps, with separate settings and app-private storage. Back up your saves before switching channels. Only the GitHub build supports custom Vulkan drivers; the Play build uses the system driver.
+## Features
 
-## Quick start
+Select the Vulkan renderer: most features work only there.
 
-1. Open the app and add the folder that contains your own DS games. No games are included.
-2. Open a game. Use the pause menu to change the layout or adjust **Dual Screen Presets** on a compatible device.
-3. For local play, start from **Multiplayer** in the library and host or join a room before using the game's own local multiplayer menu. Cross-play with [SeedlessDS](https://github.com/SapphireRhodonite/SeedlessDS) is available for compatible games; it does not mean all games or editions can play together.
+### Any game
 
-### Which emulator should I use?
-
-Both emulators are controller-first. Choose **WatermelonDS** for high-fidelity Nintendo DS emulation, especially with its Vulkan renderer. Choose [SeedlessDS](https://github.com/SapphireRhodonite/SeedlessDS) if you prefer better performance on lower-powered Android handhelds and are comfortable trading some emulation accuracy for speed.
-
-## What WatermelonDS adds
-Everything from the upstream Android port, plus:
-
-### Local multiplayer
-* Local DS multiplayer over Wi-Fi Direct, including Download Play, PictoChat, and cross-play with SeedlessDS.
-
-### RetroAchievements
-*  Achievements, leaderboards and Hardcore mode, with a shared card style for the in-game popups
-*  Your profile and score are shown on load and in the settings screen
-*  **Offline play**: unlocks earned without a connection are stored and submitted later. Two providers are available
-   the one built into WatermelonDS, or [RAOfflineProxy](https://github.com/SapphireRhodonite) if you prefer to run it
-   yourself. Note that RAOfflineProxy does not support Hardcore mode
-*  Achievements can be disabled without logging out, and sessions start even for games that have no achievement set
-
-### Renderers
-*  Software, OpenGL, Vulkan and compute renderers, with internal resolution scaling
-*  Vulkan includes a fast presentation profile and internal resolution scaling
-*  **RetroArch shader presets** on every renderer, through [librashader](https://github.com/SnowflakePowered/librashader)
-*  Adrenotools driver support on the `gitHub` flavor, for custom Adreno drivers
-
-### External displays
-*  Play on a second screen (TV, dock, devices such as the Odin 2), with the touch screen still usable on the handheld
-*  Per-ROM external screen and layout settings, screen rotation, backgrounds, video filtering and aspect ratio control
-*  Achievements are shown on the external display while you browse your ROM list
-
-### Library and layouts
-*  DSiWare titles in the ROM list, box art on the "continue" shelf, and custom ROM names
-*  Layout editor with screen transparency, aspect ratio options and separate centering controls
-*  Settings backup and restore (requires a restart to apply), with internal and external layouts backed up separately
-*  Alternate input bindings and a hold-to-fast-forward button
-
-The core is based on melonDS and incorporates changes from upstream.
-
-## Missing Features
-*  DSi SD card support
-*  Customizable button skins
-
-## Performance and compatibility
-
-Performance varies by device, renderer, game and internal resolution. Start at native resolution when troubleshooting. On 32-bit devices, a lack of JIT support can limit performance.
-
-## Integration with third-party frontends
-It's possible to launch WatermelonDS from third party frontends. For that, you will need to have the ROMs you want to
-launch already scanned by WatermelonDS. Then, you can configure your third-party frontend with the following
-configuration:
-
-| Build | Package name | Launch action |
+| | Setting | What it does |
 |---|---|---|
-| GitHub stable | `me.magnum.melondualds` | `me.magnum.melondualds.LAUNCH_ROM` |
-| Google Play | `me.magnum.melondualds.playstore` | `me.magnum.melondualds.playstore.LAUNCH_ROM` |
+| <img src=".github/images/readme/textures.webp" width="420" alt="Roof and wall, pixels against sharp textures" /> | **Upscale textures 4x** | Redraws textures with xBRZ in the background. Also works with the Compute renderer. |
+| <img src=".github/images/readme/smooth-models.webp" width="420" alt="Link, straight edges against curves" /> | **Smooth models** | Rounds off characters and objects with curved triangles. |
+| <img src=".github/images/readme/ambient-occlusion.webp" width="420" alt="Town hall desk without and with soft shadows" /> | **Ambient occlusion**, **Rim light** | Soft shadows in corners and light on upper edges. Also works with Compute. |
+| <img src=".github/images/readme/fps.webp" width="420" alt="Walking at 20 and at 60 fps" /> | **60 fps** | Adds frames in between to games which run at 20 or 30 fps. Controls react one frame later. Slowed down 4x here. |
+| | **Widescreen 16:9** | Shows more of the world instead of stretching it. In games other than the three above, objects may disappear near the edges. |
+| | **Replace textures**, **Dump textures** | PNG packs, see [below](#texture-packs). |
 
-*  Activity name: `me.magnum.melonds.ui.emulator.EmulatorActivity`
-*  Parameters (choose one):
-    * Intent data (preferred) - a URI of the NDS ROM (ZIP and 7z files are supported). Ensure [read permission is granted](https://developer.android.com/reference/android/content/Intent#FLAG_GRANT_READ_URI_PERMISSION)
-    * `uri` (deprecated) - a string with the [SAF](https://developer.android.com/guide/topics/providers/create-document-provider) URI of the NDS ROM (ZIP and 7z files are supported)
-    * `PATH` (deprecated) - a string with the absolute path to the NDS ROM (ZIP and 7z files are supported)
+### Tuned for a game
 
+| | Setting | Games |
+|---|---|---|
+| <img src=".github/images/readme/sun-shadows.webp" width="420" alt="Trees without and with shadows" /> | **Sun shadows** | Animal Crossing, Phantom Hourglass |
+| <img src=".github/images/readme/smooth-font.webp" width="420" alt="Speech with pixel and smooth letters" /> | **Smooth font** | All three |
+| <img src=".github/images/readme/props.webp" width="420" alt="Flat pots against round ones" /> | **3D models instead of flat pictures**: pots, barrels, stones and bushes | Phantom Hourglass |
+| <img src=".github/images/readme/item-icons.webp" width="420" alt="Item icons as pixels and as models" /> | **Detailed item icons**, drawn from the 3D models in your copy of the game | Phantom Hourglass |
+| | **Camera zoom-out**, up to 1.5x | All three |
+| | **Sticks instead of the stylus**, **Map in the corner**, **Stronger perspective**, **Even shading at walls** | Phantom Hourglass |
 
-### Daijishō player setup
+Controls in Phantom Hourglass: the left stick walks, A talks, takes and throws, B slashes, X spins, Y walks slowly. The right stick moves a cursor, R2 holds the stylus down. Menus stay on the d-pad.
 
-Use the arguments for the version you installed. Select that player manually if Detect does not list it, and first check that the game opens from the WatermelonDS library.
+## Speed
 
-**GitHub**
+Vulkan, 4x resolution, 16:9, everything on, 1000 frames on the Thor. A frame has 16.7 ms.
 
-```text
--a me.magnum.melondualds.LAUNCH_ROM
--n me.magnum.melondualds/me.magnum.melonds.ui.emulator.EmulatorActivity
--e uri {file.uri}
-```
+| Scene | fps | Frame time, median / 95% / 99% |
+|---|---|---|
+| Phantom Hourglass, walking in the field | 59.6 | 9.5 / 11.4 / 12.2 ms |
+| Animal Crossing, walking in the town | 59.6 | 6.3 / 13.3 / 13.9 ms |
+| Super Mario 64 DS, running at the castle | 59.6 | 6.2 / 12.1 / 13.6 ms |
 
-**Google Play**
+## Known problems
 
-```text
--a me.magnum.melondualds.playstore.LAUNCH_ROM
--n me.magnum.melondualds.playstore/me.magnum.melonds.ui.emulator.EmulatorActivity
--e uri {file.uri}
-```
+- Smooth font does not cover every screen, for example some symbols on the Animal Crossing keyboard.
+- Sun shadows come only from what is on the screen. At dungeon entrances in Phantom Hourglass a shadow cuts the patch of light in half.
+- With 60 fps on, the HUD and text still move at the speed of the game.
+- Compute is too slow for Animal Crossing.
+- RetroAchievements sees SorbetDS as a client of its own, so hardcore mode may not be available.
 
-### Info regarding save files
-When launching ROMs from third-party frontends, if WatermelonDS hasn't scanned that particular ROM previously, it won't
-be able to create the save file next to the ROM file if the option "Save next to ROM file" is enabled in the settings or
-the save file directory is not set. Instead, WatermelonDS will create a save file in
-`Android/data/<package>/files/saves`
+## Texture packs
 
-## Reporting issues
+1. Turn on **Dump textures** and play. The textures appear in `Android/data/<app>/files/textures/<game code>/dump`.
+2. Edit the PNG files and keep the names. A replacement can be 1, 2, 4 or 8 times larger, up to 2048×2048.
+3. Put them into `replace` next to `dump`; subfolders are fine. Turn **Replace textures** off and on to reload the pack.
 
-[Report a bug or suggest a feature](https://github.com/SapphireRhodonite/WatermelonDS/issues/new/choose). For a bug, include the exact app build, device model, Android version, steps, and what you expected versus what happened. Add a redacted log or screenshot when it helps. Do not upload game files, BIOS or firmware.
-
-For setup and usage questions, use [Discussions](https://github.com/SapphireRhodonite/WatermelonDS/discussions).
-
-Development updates and community posts are on [Sapphire Rhodonite’s Patreon](https://www.patreon.com/SapphireRhodonite).
+Please do not publish packs made from the original art of the games.
 
 ## Building
-To build the project you will need the Android SDK, NDK, CMake, a JDK 21 toolchain and a Rust toolchain
-(`cargo` and `rustup`), which is used to build librashader for each ABI.
 
-### Build steps
-1.  Clone the project, including submodules with:
-    
-    `git clone --recurse-submodules https://github.com/SapphireRhodonite/WatermelonDS.git`
-2.  Install the Android SDK, NDK (`30.0.16248370`) and CMake (3.22.1). Use the pinned Oboe 1.11.0 submodule; no local Oboe patch is needed.
-3.  Install Rust with [rustup](https://rustup.rs/). If Android Studio does not inherit your shell `PATH`, set the
-    `CARGO` and `RUSTUP` environment variables to the executable paths
-4.  Build with:
-    1.  Unix: `./gradlew :app:assembleGitHubProdDebug`
-    2.  Windows: `gradlew.bat :app:assembleGitHubProdDebug`
-5.  The generated APK can be found at `app/build/outputs/apk/gitHubProd/debug`
+You need the Android SDK, NDK `30.0.16248370`, CMake 3.22.1, JDK 21 and Rust with the `aarch64-linux-android` target. Only `arm64-v8a` is built.
 
-There are two flavor dimensions, so build tasks combine both: `gitHub` or `playStore` (the former enables adrenotools)
-and `prod` or `nightly`. For example, `:app:assembleGitHubNightlyDebug` or `:app:assembleGitHubProdRelease`.
+```bash
+git clone --recurse-submodules https://github.com/artemnovichkov/SorbetDS.git
+cd SorbetDS
+export ANDROID_NDK_HOME=<sdk>/ndk/30.0.16248370
+./gradlew :app:assembleGitHubProdDebug
+```
 
-If you want to create a release build, you will need to modify your `local.properties` file to include the following fields:  
-*  `MELONDS_KEYSTORE=<path_to_your_keystore>`
-*  `MELONDS_KEYSTORE_PASSWORD=<keystore_password>`
-*  `MELONDS_KEY_ALIAS=<name_of_your_key_alias>`
-*  `MELONDS_KEY_PASSWORD=<key_alias_password>`
+The APK is in `app/build/outputs/apk/gitHubProd/debug`. It installs next to WatermelonDS and does not touch its data.
+
+The render code is in the submodule [melonDS-android-lib](https://github.com/artemnovichkov/melonDS-android-lib). [CLAUDE.md](CLAUDE.md) (in Russian) explains how each feature works, with addresses and measurements. Tests:
+
+```bash
+./gradlew :app:testGitHubProdReleaseUnitTest :app:checkVulkanSpirv
+```
 
 ## Credits
-*  [melonDS](https://github.com/melonDS-emu/melonDS) by Arisotura and contributors — the emulator core
-*  [melonDS Android](https://github.com/rafaelvcaetano/melonDS-android) by rafaelvcaetano
-*  [librashader](https://github.com/SnowflakePowered/librashader) — RetroArch shader preset support
-*  [rcheevos](https://github.com/RetroAchievements/rcheevos) — RetroAchievements support
+
+Almost everything here is the work of others:
+
+- [WatermelonDS](https://github.com/SapphireRhodonite/WatermelonDS) by SapphireRhodonite: the app and the Vulkan renderer. SorbetDS starts from commit `5545a758`, December 2026.
+- [melonDS](https://github.com/melonDS-emu/melonDS) by Arisotura and contributors: the emulator core.
+- [melonDS Android](https://github.com/rafaelvcaetano/melonDS-android) by rafaelvcaetano: the Android port.
+- xBRZ by Zenju: the texture filter, in the version from [PPSSPP](https://github.com/hrydgard/ppsspp).
+- [stb_image](https://github.com/nothings/stb) by Sean Barrett, [librashader](https://github.com/SnowflakePowered/librashader), [rcheevos](https://github.com/RetroAchievements/rcheevos).
+
+The changes on top of WatermelonDS were written by Claude, an AI model by Anthropic, directed and play-tested by [Artem Novichkov](https://github.com/artemnovichkov). The idea comes from the reDS announcement; the projects are not related.
+
+## License
+
+[GPL-3.0](LICENSE), like WatermelonDS and melonDS.
+
+SorbetDS is not affiliated with or endorsed by Nintendo or AYN. The games in the pictures belong to their owners.

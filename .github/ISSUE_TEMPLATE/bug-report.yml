@@ -1,11 +1,11 @@
 name: Bug report
-description: "Report a reproducible problem in WatermelonDS"
+description: "Report a reproducible problem in SorbetDS"
 body:
   - type: input
     id: app-version
     attributes:
       label: "App version"
-      description: "Version and build number, and whether it came from GitHub or Google Play."
+      description: "Version and build number."
     validations:
       required: true
   - type: input
