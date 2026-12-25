@@ -73,6 +73,7 @@ open class LayoutView(context: Context, attrs: AttributeSet?) : FrameLayout(cont
             onTop = layoutComponent.onTop
             buttonMode = layoutComponent.buttonMode
             screenAspectRatio = layoutComponent.screenAspectRatio
+            layoutRect = layoutComponent.rect
         }
 
         if (layoutComponent.isScreen()) {

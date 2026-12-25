@@ -1307,6 +1307,10 @@ class SharedPreferencesSettingsRepository(
         val directory = File(context.getExternalFilesDir(null) ?: context.filesDir, "textures").absolutePath
         fun flag(key: String, default: Boolean) = getOrCreatePreferenceSharedFlow(key) { preferences.getBoolean(key, default) }
 
+        val cameraZoom = getOrCreatePreferenceSharedFlow("video_camera_zoom") {
+            preferences.getString("video_camera_zoom", null)?.toIntOrNull() ?: 0
+        }
+
         val flags = listOf(
             flag("video_texture_upscaling", false),
             flag("video_texture_dump", false),
@@ -1330,8 +1334,9 @@ class SharedPreferencesSettingsRepository(
                 modelSmoothing = it[6],
                 frameInterpolation = it[7],
                 sunShadows = it[8],
+                cameraZoom = 0,
             )
-        }
+        }.combine(cameraZoom) { configuration, zoom -> configuration.copy(cameraZoom = zoom) }
     }
 
     override fun isRendererDebugToolsEnabled(): Flow<Boolean> {

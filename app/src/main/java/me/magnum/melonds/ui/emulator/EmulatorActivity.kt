@@ -150,7 +150,8 @@ import me.magnum.melonds.ui.emulator.model.RetroAchievementsLoadStage
 import me.magnum.melonds.ui.emulator.model.VulkanCompileProgress
 import me.magnum.melonds.ui.emulator.model.VulkanPresentationConfig
 import me.magnum.melonds.ui.emulator.render.ChoreographerFrameRenderer
-import me.magnum.melonds.ui.emulator.render.toWidescreen
+import me.magnum.melonds.ui.emulator.render.WideScreens
+import me.magnum.melonds.ui.emulator.render.placeScreen
 import me.magnum.melonds.ui.emulator.render.ChoreographerFrameRendererFactory
 import me.magnum.melonds.ui.emulator.render.GamePanelActivity
 import me.magnum.melonds.ui.emulator.render.ExternalPresentation
@@ -260,6 +261,7 @@ open class EmulatorActivity : AppCompatActivity() {
 
     private val hasUsableSecondaryDisplay = mutableStateOf(false)
     private var dualPresetPriorSwap: Boolean? = null
+    private var isSwappedForWidescreen = false
     private var presentation: ExternalPresentation? = null
         set(value) {
             field = value
@@ -1038,6 +1040,7 @@ open class EmulatorActivity : AppCompatActivity() {
                 viewModel.runtimeRendererConfiguration.collectLatest {
                     currentRuntimeRendererConfiguration = it
                     ensurePresentationBackend(it?.renderer ?: viewModel.getConfiguredVideoRenderer())
+                    applyWidescreenSwap()
                     updateOpenGlRetroArchFilterConfiguration(it)
                     mainScreenRenderer.updateRendererConfiguration(it)
                     presentation?.updateRendererConfiguration(it)
@@ -1990,6 +1993,7 @@ open class EmulatorActivity : AppCompatActivity() {
 
             handler.post {
                 applyDualScreenPresetSwapState(layoutConfiguration.externalPreset)
+                applyWidescreenSwap()
                 updateRendererScreenAreas()
                 presentation?.updateRendererScreenAreas()
                 scheduleStartupPresentationRefreshes()
@@ -2032,6 +2036,18 @@ open class EmulatorActivity : AppCompatActivity() {
             if (layoutView.areScreensSwapped() != shouldSwap) {
                 layoutView.swapScreens()
             }
+        }
+    }
+
+    /** Moves the screen with the 3D scene to the wide panel. After that the player may swap the screens as usual. */
+    private fun applyWidescreenSwap() {
+        val needsSwap = currentRuntimeRendererConfiguration?.swapForWidescreen == true
+        if (needsSwap == isSwappedForWidescreen) return
+        if (needsSwap && (presentation == null || getBaselineInternalScreenComponent() != LayoutComponent.TOP_SCREEN)) return
+
+        isSwappedForWidescreen = needsSwap
+        if (binding.viewLayoutControls.areScreensSwapped() != needsSwap) {
+            swapScreen()
         }
     }
 
@@ -2111,16 +2127,15 @@ open class EmulatorActivity : AppCompatActivity() {
         val topView = binding.viewLayoutControls.getLayoutComponentView(topScreen)
         val bottomView = binding.viewLayoutControls.getLayoutComponentView(bottomScreen)
         val hybridView = binding.viewLayoutControls.getLayoutComponentView(LayoutComponent.HYBRID_SCREEN)
+        val layoutView = binding.viewLayoutControls
+        val widescreen = currentRuntimeRendererConfiguration?.widescreen == true
+        val sharesSurface = hybridView != null || (topView != null && bottomView != null)
+        val screens = setOfNotNull(LayoutComponent.TOP_SCREEN.takeIf { topView != null }, LayoutComponent.BOTTOM_SCREEN.takeIf { bottomView != null })
+        WideScreens.update(this, layoutView, screens, widescreen, sharesSurface)
         val (hybridTopRect, hybridBottomRect) = hybridView?.let { splitHybridScreenRect(it.getRect()) } ?: (null to null)
         return ScreenPresentationAreas(
-            topScreenRect = topView?.let { binding.viewLayoutControls.getPresetRect(topScreen) ?: it.getRect() }?.let {
-                if (currentRuntimeRendererConfiguration?.widescreen == true) {
-                    it.toWidescreen(binding.viewLayoutControls.width, sharesSurface = bottomView != null || hybridView != null)
-                } else {
-                    it
-                }
-            },
-            bottomScreenRect = bottomView?.let { binding.viewLayoutControls.getPresetRect(bottomScreen) ?: it.getRect() },
+            topScreenRect = topView?.let { layoutView.placeScreen(it, LayoutComponent.TOP_SCREEN, widescreen, sharesSurface) },
+            bottomScreenRect = bottomView?.let { layoutView.placeScreen(it, LayoutComponent.BOTTOM_SCREEN, widescreen, sharesSurface) },
             topAlpha = topView?.baseAlpha ?: 1f,
             bottomAlpha = bottomView?.baseAlpha ?: 1f,
             topOnTop = topView?.onTop ?: false,

@@ -172,16 +172,14 @@ class ExternalPresentation(
         val topView = layoutView.getLayoutComponentView(topScreen)
         val bottomView = layoutView.getLayoutComponentView(bottomScreen)
         val hybridView = layoutView.getLayoutComponentView(LayoutComponent.HYBRID_SCREEN)
+        val widescreen = currentRendererConfiguration?.widescreen == true
+        val sharesSurface = hybridView != null || (topView != null && bottomView != null)
+        val screens = setOfNotNull(LayoutComponent.TOP_SCREEN.takeIf { topView != null }, LayoutComponent.BOTTOM_SCREEN.takeIf { bottomView != null })
+        WideScreens.update(this, layoutView, screens, widescreen, sharesSurface)
         val (hybridTopRect, hybridBottomRect) = hybridView?.let { splitHybridScreenRect(it.getRect()) } ?: (null to null)
         return ScreenPresentationAreas(
-            topScreenRect = topView?.getRect()?.let {
-                if (currentRendererConfiguration?.widescreen == true) {
-                    it.toWidescreen(layoutView.width, sharesSurface = bottomView != null || hybridView != null)
-                } else {
-                    it
-                }
-            },
-            bottomScreenRect = bottomView?.getRect(),
+            topScreenRect = topView?.let { layoutView.placeScreen(it, LayoutComponent.TOP_SCREEN, widescreen, sharesSurface) },
+            bottomScreenRect = bottomView?.let { layoutView.placeScreen(it, LayoutComponent.BOTTOM_SCREEN, widescreen, sharesSurface) },
             topAlpha = topView?.baseAlpha ?: 1f,
             bottomAlpha = bottomView?.baseAlpha ?: 1f,
             topOnTop = topView?.onTop ?: false,
@@ -262,6 +260,7 @@ class ExternalPresentation(
     }
 
     override fun dismiss() {
+        WideScreens.remove(this)
         if (hostContentInActivity) {
             panelSession?.close()
             panelSession = null
@@ -280,6 +279,7 @@ class ExternalPresentation(
 
     override fun onStop() {
         super.onStop()
+        WideScreens.remove(this)
         panelSession?.close()
         panelSession = null
         frameRenderCoordinator.removeSurface(surfaceView)

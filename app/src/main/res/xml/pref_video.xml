@@ -69,6 +69,16 @@
             app:iconSpaceReserved="false"
             android:defaultValue="false" />
 
+    <ListPreference
+            android:key="video_camera_zoom"
+            android:title="@string/video_camera_zoom"
+            android:dialogTitle="@string/video_camera_zoom"
+            android:summary="%s"
+            app:iconSpaceReserved="false"
+            android:entries="@array/video_camera_zoom_options"
+            android:entryValues="@array/video_camera_zoom_values"
+            android:defaultValue="0"/>
+
     <SwitchPreference
             android:key="video_frame_interpolation"
             android:title="@string/video_frame_interpolation"

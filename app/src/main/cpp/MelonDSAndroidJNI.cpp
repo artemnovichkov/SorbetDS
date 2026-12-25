@@ -49,6 +49,7 @@
 #include "performancehint/PerformanceHintWorker.h"
 
 #include "GPU3D_PlayStats.h"
+#include "GPU3D_Widescreen.h"
 #include "Platform.h"
 #include "WMService.h"
 
@@ -3267,6 +3268,12 @@ private:
 
 PlayLogRecorder playLog;
 
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_setWideScreens(JNIEnv*, jobject, jboolean top, jboolean bottom)
+{
+    melonDS::Widescreen::SetWideScreens(top, bottom);
 }
 
 extern "C" JNIEXPORT void JNICALL

@@ -20,6 +20,9 @@ class LayoutComponentView(val view: View, val aspectRatio: Float, val component:
     var buttonMode: VirtualButtonMode = VirtualButtonMode.NORMAL
     var screenAspectRatio: ScreenAspectRatio? = null
 
+    /** Where the layout puts the component. A 16:9 screen covers more than that. */
+    var layoutRect: Rect? = null
+
     fun setPosition(position: Point) {
         view.updateLayoutParams<FrameLayout.LayoutParams> {
             leftMargin = position.x
@@ -56,6 +59,10 @@ class LayoutComponentView(val view: View, val aspectRatio: Float, val component:
 
     fun getHeight(): Int {
         return view.height
+    }
+
+    fun layoutParamsRect(): Rect? {
+        return (view.layoutParams as? FrameLayout.LayoutParams)?.let { Rect(it.leftMargin, it.topMargin, it.width, it.height) }
     }
 
     fun getRect(): Rect {

@@ -10,4 +10,6 @@ data class RuntimeRendererConfiguration(
     val resolutionScaling: Int,
     val retroArchShader: RetroArchShaderConfiguration,
     val widescreen: Boolean,
+    /** The game plays on the bottom screen, which belongs on the wide panel then. */
+    val swapForWidescreen: Boolean = false,
 )

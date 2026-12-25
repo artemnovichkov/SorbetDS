@@ -369,7 +369,8 @@
     <string name="video_texture_upscaling">Upscale textures 4x</string>
     <string name="video_texture_upscaling_summary">Sharpens low resolution textures of 3D models. Works with the Vulkan and Compute renderers.</string>
     <string name="video_widescreen">Widescreen 16:9</string>
-    <string name="video_widescreen_summary">Widens the 3D view on the top screen. 2D graphics get stretched. Super Mario 64 DS (USA) is fully supported, in other games objects may disappear near the edges</string>
+    <string name="video_widescreen_summary">Widens the 3D view on the wide panel, 2D graphics get stretched. Animal Crossing: Wild World and Phantom Hourglass move to that panel. These two and Super Mario 64 DS (USA) are fully supported, in other games objects may disappear near the edges</string>
+    <string name="video_camera_zoom">Camera zoom-out</string>
     <string name="video_frame_interpolation">60 fps</string>
     <string name="video_frame_interpolation_summary">Adds frames in between to games which run at 30 or 20 fps. Controls react one frame later. Vulkan only</string>
     <string name="video_sun_shadows">Sun shadows</string>
@@ -1014,6 +1015,13 @@
 
     <string name="video_internal_resolution_12x">12x native (3072x2304)</string>
     <string name="video_internal_resolution_16x">16x native (4096x3072)</string>
+
+    <string-array name="video_camera_zoom_options">
+        <item>Off</item>
+        <item>1.12x</item>
+        <item>1.25x</item>
+        <item>1.5x</item>
+    </string-array>
 
     <string-array name="video_internal_resolution_options">
         <item>1x native (256x192)</item>

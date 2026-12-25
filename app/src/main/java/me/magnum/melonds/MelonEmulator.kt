@@ -310,6 +310,9 @@ object MelonEmulator {
 
     external fun takeScreenshot(): IntArray?
 
+    /** The DS screens which are shown in 16:9, see GPU3D_Widescreen.h. */
+    external fun setWideScreens(top: Boolean, bottom: Boolean)
+
     external fun setPlayLogEnabled(enabled: Boolean)
 
     /**

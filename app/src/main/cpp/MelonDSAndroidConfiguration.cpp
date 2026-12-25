@@ -423,6 +423,7 @@ static void applyEnhancementConfiguration(JNIEnv* env, jobject enhancements)
     };
     melonDS::TextureUpscaler::SetEnabled(flag("textureUpscaling"));
     melonDS::Widescreen::SetEnabled(flag("widescreen"));
+    melonDS::Widescreen::SetZoom(env->GetIntField(enhancements, env->GetFieldID(enhancementsClass, "cameraZoom", "I")));
     melonDS::FrameInterpolation::SetEnabled(flag("frameInterpolation"));
     melonDS::ModelSmoothing::SetEnabled(flag("modelSmoothing"));
     melonDS::ScreenShading::SetFlags(

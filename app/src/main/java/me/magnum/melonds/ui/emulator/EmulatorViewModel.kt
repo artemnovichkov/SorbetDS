@@ -216,6 +216,7 @@ import me.magnum.melonds.ui.emulator.model.RuntimeRendererConfiguration
 import me.magnum.melonds.ui.emulator.model.ToastEvent
 import me.magnum.melonds.ui.emulator.model.RetroAchievementsLoadStage
 import me.magnum.melonds.ui.emulator.model.VulkanCompileProgress
+import me.magnum.melonds.ui.emulator.render.playsOnBottomScreen
 import me.magnum.melonds.ui.emulator.rewind.model.RewindSaveState
 import me.magnum.melonds.ui.emulator.rom.RomPauseMenuOption
 import me.magnum.melonds.utils.EventSharedFlow
@@ -3144,15 +3145,17 @@ class EmulatorViewModel @Inject constructor(
     private fun startObservingRendererConfiguration() {
         sessionCoroutineScope.launch {
             _emulatorState.flatMapLatest { state ->
-                val romConfig = (state as? EmulatorState.RunningRom)?.rom?.config
-                if (romConfig == null) {
+                val rom = (state as? EmulatorState.RunningRom)?.rom
+                val onBottomScreen = rom?.let { getRomInfo(it) }?.let { playsOnBottomScreen(it.gameCode) } == true
+                val configuration = if (rom == null) {
                     settingsRepository.observeRenderConfiguration()
                 } else {
-                    settingsRepository.observeRenderConfiguration(romConfig)
+                    settingsRepository.observeRenderConfiguration(rom.config)
                 }
-            }.combine(isRetroArchShaderDeclinedForSession) { configuration, declined ->
-                configuration to declined
-            }.collectLatest { (requested, declined) ->
+                configuration.map { it to onBottomScreen }
+            }.combine(isRetroArchShaderDeclinedForSession) { (configuration, onBottomScreen), declined ->
+                Triple(configuration, onBottomScreen, declined)
+            }.collectLatest { (requested, onBottomScreen, declined) ->
                 val it = MultiplayerSession.configureRenderer(requested)
                 val dropShader = declined && it.videoFiltering == VideoFiltering.RETROARCH
                 _runtimeRendererConfiguration.value = RuntimeRendererConfiguration(
@@ -3161,6 +3164,7 @@ class EmulatorViewModel @Inject constructor(
                     resolutionScaling = it.resolutionScaling,
                     retroArchShader = if (dropShader) it.retroArchShader.copy(presetPath = null) else it.retroArchShader,
                     widescreen = it.enhancements.widescreen,
+                    swapForWidescreen = it.enhancements.widescreen && onBottomScreen,
                 )
             }
         }
