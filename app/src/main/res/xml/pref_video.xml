@@ -132,6 +132,13 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_item_icons"
+            android:title="@string/video_item_icons"
+            android:summary="@string/video_item_icons_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="video_ambient_occlusion"
             android:title="@string/video_ambient_occlusion"
             android:summary="@string/video_ambient_occlusion_summary"

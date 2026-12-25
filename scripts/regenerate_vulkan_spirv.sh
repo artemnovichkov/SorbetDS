@@ -454,6 +454,12 @@ generate_header \
   "$ROOT_DIR/app/src/main/cpp/renderer/VulkanFaithfulFontShaderData.h"
 
 generate_header \
+  "$ROOT_DIR/app/src/main/cpp/renderer/VulkanFaithfulIconShader.comp" \
+  "comp" \
+  "melonDS_android_vulkan_faithful_icon_comp_spv" \
+  "$ROOT_DIR/app/src/main/cpp/renderer/VulkanFaithfulIconShaderData.h"
+
+generate_header \
   "$ROOT_DIR/app/src/main/cpp/renderer/VulkanRenderer3dNativeProjectionShader.comp" \
   "comp" \
   "melonDS_android_vulkan_renderer3d_native_projection_comp_spv" \

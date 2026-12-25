@@ -1334,6 +1334,7 @@ class SharedPreferencesSettingsRepository(
             flag("video_smooth_font", false),
             flag("video_wall_shading", false),
             flag("video_solid_models", false),
+            flag("video_item_icons", false),
         )
         return combine(flags) {
             EnhancementConfiguration(
@@ -1350,6 +1351,7 @@ class SharedPreferencesSettingsRepository(
                 smoothFont = it[9],
                 wallShading = it[10],
                 solidModels = it[11],
+                itemIcons = it[12],
                 cameraZoom = 0,
                 perspective = 0,
             )

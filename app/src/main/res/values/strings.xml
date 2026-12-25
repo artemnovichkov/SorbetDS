@@ -379,6 +379,8 @@
     <string name="video_wall_shading_summary">The floor gets darker by the distance to the wall, without patches in the corners. Phantom Hourglass (USA), Vulkan only</string>
     <string name="video_solid_models">3D models instead of flat pictures</string>
     <string name="video_solid_models_summary">Pots, barrels, stones and bushes get a body and a smooth outline. Phantom Hourglass (USA), Vulkan only</string>
+    <string name="video_item_icons">Detailed item icons</string>
+    <string name="video_item_icons_summary">The menu shows the models of the items instead of small pictures. Phantom Hourglass, Vulkan only</string>
     <string name="video_sun_shadows">Sun shadows</string>
     <string name="video_sun_shadows_summary">Trees, houses and characters cast shadows. Animal Crossing: Wild World and Phantom Hourglass (USA), Vulkan only</string>
     <string name="video_corner_map">Map in the corner</string>

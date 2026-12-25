@@ -11,6 +11,7 @@
 #include <vector>
 #include <vulkan/vulkan.h>
 
+#include "GPU2D_ItemIcons.h"
 #include "renderer/FrameQueue.h"
 #include "renderer/FaithfulDiagnosticPayload.h"
 #include "renderer/FaithfulAtlasStaging.h"
@@ -971,6 +972,10 @@ private:
     VkDeviceMemory faithfulRegsMemory[kFielRanuras] = {};
     void* faithfulRegsMapped[kFielRanuras] = {};
     bool faithfulFontActive[kFielRanuras] = {};
+    melonDS::ItemIcons itemIcons;
+    u32 faithfulIconCount[kFielRanuras] = {};
+    u32 faithfulIconVersion[kFielRanuras] = {}; // images in the buffer
+    u32 faithfulIconScale = 0;                  // of the last frame
 
     VkBuffer faithfulCausalBuffer[kFielRanuras] = {};
     VkDeviceMemory faithfulCausalMemory[kFielRanuras] = {};
@@ -1139,6 +1144,7 @@ private:
 
     VkPipeline faithfulObjScanlinePipeline = VK_NULL_HANDLE;
     VkPipeline faithfulFontPipeline = VK_NULL_HANDLE;
+    VkPipeline faithfulIconPipeline = VK_NULL_HANDLE;
 
     VkPipeline faithfulModePipeline[7] {};
 

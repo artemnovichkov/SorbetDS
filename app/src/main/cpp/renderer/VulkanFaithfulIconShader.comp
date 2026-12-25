@@ -1,0 +1,60 @@
+#version 450
+
+// Draws the icons of items, see GPU2D_ItemIcons, into the finished frame. One layer of the
+// dispatch for each icon.
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(binding = 0, rgba8) uniform image2D outImage;
+
+layout(std430, binding = 1) readonly buffer RegsBuffer {
+    uint regs[];
+};
+
+layout(std430, binding = 5) readonly buffer ObjLineaBuf {
+    uint objLinea[];
+};
+
+layout(push_constant) uniform Constants {
+    uint parameters; // where they are in regs
+    uint outputScale;
+    uint unused;
+} pc;
+
+const uint kSize = 20u;
+const uint kHeader = 4u;
+const uint kIcon = 20u;
+const uint kMaxIcons = 12u;
+
+void main()
+{
+    uvec3 id = gl_GlobalInvocationID;
+    uint side = kSize * pc.outputScale;
+    if (id.x >= side || id.y >= side || id.z >= regs[pc.parameters])
+        return;
+    uint icon = pc.parameters + kHeader + id.z * kIcon;
+    ivec2 inside = ivec2(id.xy / pc.outputScale);
+    ivec2 position = ivec2(regs[icon], regs[icon + 1u]) + inside;
+    if (position.x < 0 || position.x > 255 || position.y < 0 || position.y > 191)
+        return;
+    uint bit = uint(inside.y) * kSize + uint(inside.x);
+    if ((regs[icon + 7u + bit / 32u] & (1u << (bit % 32u))) == 0u)
+        return;
+
+    uint images = pc.parameters + kHeader + kMaxIcons * kIcon;
+    vec4 color = unpackUnorm4x8(regs[images + (regs[icon + 2u] * side + id.y) * side + id.x]);
+    if (color.a == 0.0)
+        return;
+    color.rgb = color.rgb * uintBitsToFloat(regs[icon + 3u]) + uintBitsToFloat(regs[icon + 4u]);
+
+    // Which screen shows engine A here?
+    for (uint screen = 0u; screen < 2u; screen++)
+    {
+        if (objLinea[screen * 192u + uint(position.y)] >> 30u != 2u)
+            continue;
+        ivec2 target = position * int(pc.outputScale) + ivec2(id.xy % pc.outputScale);
+        target.y += int(screen * 194u * pc.outputScale);
+        vec3 behind = imageLoad(outImage, target).rgb;
+        imageStore(outImage, target, vec4(mix(behind, color.bgr, color.a), 1.0));
+    }
+}

@@ -8,6 +8,7 @@
 #include "renderer/Renderer.h"
 #include "GPU3D_FrameInterpolation.h"
 #include "GPU3D_ModelSmoothing.h"
+#include "GPU2D_ItemIcons.h"
 #include "GPU3D_SolidModels.h"
 #include "GPU3D_WallShading.h"
 #include "GPU2D_SmoothFont.h"
@@ -433,6 +434,7 @@ static void applyEnhancementConfiguration(JNIEnv* env, jobject enhancements)
     melonDS::SmoothFont::SetEnabled(flag("smoothFont"));
     melonDS::WallShading::SetEnabled(flag("wallShading"));
     melonDS::SolidModels::SetEnabled(flag("solidModels"));
+    melonDS::ItemIcons::SetEnabled(flag("itemIcons"));
     melonDS::ScreenShading::SetFlags(
         (flag("ambientOcclusion") ? melonDS::ScreenShading::AmbientOcclusion : 0)
         | (flag("rimLight") ? melonDS::ScreenShading::RimLight : 0)
