@@ -500,6 +500,7 @@ class EmulatorViewModel @Inject constructor(
     )
 
     val areStylusControlsEnabled = settingsRepository.areStylusControlsEnabled()
+    val isCornerMapEnabled = settingsRepository.isCornerMapEnabled()
 
     private val _runtimeRendererConfiguration = MutableStateFlow<RuntimeRendererConfiguration?>(null)
     val runtimeRendererConfiguration = _runtimeRendererConfiguration.asStateFlow()

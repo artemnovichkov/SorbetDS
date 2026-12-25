@@ -319,6 +319,9 @@ object MelonEmulator {
     /** Does the running game use them? */
     external fun areStylusControlsActive(): Boolean
 
+    /** Is there a map on the top screen of the DS while the game is played on the bottom one? */
+    external fun isMapShown(): Boolean
+
     external fun setSticks(leftX: Float, leftY: Float, rightX: Float, rightY: Float, stylusDown: Boolean)
 
     /** Bits 0-7: x, 8-15: y, 16: visible, 17: touches the screen. */

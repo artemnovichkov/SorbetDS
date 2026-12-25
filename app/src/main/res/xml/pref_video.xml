@@ -87,6 +87,13 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_corner_map"
+            android:title="@string/video_corner_map"
+            android:summary="@string/video_corner_map_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="video_smooth_font"
             android:title="@string/video_smooth_font"
             android:summary="@string/video_smooth_font_summary"

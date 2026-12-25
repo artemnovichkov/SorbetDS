@@ -152,6 +152,7 @@ import me.magnum.melonds.ui.emulator.model.VulkanPresentationConfig
 import me.magnum.melonds.ui.emulator.render.ChoreographerFrameRenderer
 import me.magnum.melonds.ui.emulator.render.WideScreens
 import me.magnum.melonds.ui.emulator.render.placeScreen
+import me.magnum.melonds.ui.emulator.render.toCornerMap
 import me.magnum.melonds.ui.emulator.render.ChoreographerFrameRendererFactory
 import me.magnum.melonds.ui.emulator.render.GamePanelActivity
 import me.magnum.melonds.ui.emulator.render.ExternalPresentation
@@ -192,6 +193,8 @@ open class EmulatorActivity : AppCompatActivity() {
         const val KEY_START_MULTIPLAYER_FIRMWARE = "start_multiplayer_firmware"
         private const val STARTUP_PRESENTATION_REFRESH_ATTEMPTS = 24
         private const val STARTUP_PRESENTATION_REFRESH_INTERVAL_MS = 100L
+        private const val CORNER_MAP_REFRESH_INTERVAL_MS = 100L
+        private const val CORNER_MAP_ALPHA = 0.9f
         private const val OVERLAY_FOCUS_ATTEMPTS = 12
         private const val OVERLAY_FOCUS_RETRY_MS = 32L
         private const val SHADER_DIAGNOSTICS_POLL_MS = 1500L
@@ -263,6 +266,7 @@ open class EmulatorActivity : AppCompatActivity() {
     private var dualPresetPriorSwap: Boolean? = null
     private var isSwappedForWidescreen = false
     private var isStylusCursorEnabled = false
+    private var isCornerMapVisible = false
     private var presentation: ExternalPresentation? = null
         set(value) {
             field = value
@@ -1036,6 +1040,20 @@ open class EmulatorActivity : AppCompatActivity() {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.secondaryScreenBackground.collectLatest {
                     presentation?.updateBackground(it)
+                }
+            }
+        }
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.isCornerMapEnabled.collectLatest { enabled ->
+                    do {
+                        val isVisible = enabled && MelonEmulator.isMapShown()
+                        if (isVisible != isCornerMapVisible) {
+                            isCornerMapVisible = isVisible
+                            updateRendererScreenAreas()
+                        }
+                        delay(CORNER_MAP_REFRESH_INTERVAL_MS)
+                    } while (enabled)
                 }
             }
         }
@@ -2151,17 +2169,19 @@ open class EmulatorActivity : AppCompatActivity() {
         val screens = setOfNotNull(LayoutComponent.TOP_SCREEN.takeIf { topView != null }, LayoutComponent.BOTTOM_SCREEN.takeIf { bottomView != null })
         WideScreens.update(this, layoutView, screens, widescreen, sharesSurface)
         val (hybridTopRect, hybridBottomRect) = hybridView?.let { splitHybridScreenRect(it.getRect()) } ?: (null to null)
+        val bottomScreenRect = bottomView?.let { layoutView.placeScreen(it, LayoutComponent.BOTTOM_SCREEN, widescreen, sharesSurface) }
+        val cornerMapRect = bottomScreenRect?.takeIf { isCornerMapVisible && topView == null && hybridView == null }?.toCornerMap()
         return ScreenPresentationAreas(
             topScreenRect = topView?.let { layoutView.placeScreen(it, LayoutComponent.TOP_SCREEN, widescreen, sharesSurface) },
-            bottomScreenRect = bottomView?.let { layoutView.placeScreen(it, LayoutComponent.BOTTOM_SCREEN, widescreen, sharesSurface) },
+            bottomScreenRect = bottomScreenRect,
             topAlpha = topView?.baseAlpha ?: 1f,
             bottomAlpha = bottomView?.baseAlpha ?: 1f,
             topOnTop = topView?.onTop ?: false,
             bottomOnTop = bottomView?.onTop ?: false,
-            hybridTopScreenRect = hybridTopRect,
+            hybridTopScreenRect = hybridTopRect ?: cornerMapRect,
             hybridBottomScreenRect = hybridBottomRect,
-            hybridAlpha = hybridView?.baseAlpha ?: 1f,
-            hybridOnTop = hybridView?.onTop ?: false,
+            hybridAlpha = hybridView?.baseAlpha ?: if (cornerMapRect != null) CORNER_MAP_ALPHA else 1f,
+            hybridOnTop = hybridView?.onTop ?: (cornerMapRect != null),
         )
     }
 

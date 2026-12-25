@@ -3289,6 +3289,12 @@ Java_me_magnum_melonds_MelonEmulator_areStylusControlsActive(JNIEnv*, jobject)
     return melonDS::StylusControls::IsActive();
 }
 
+extern "C" JNIEXPORT jboolean JNICALL
+Java_me_magnum_melonds_MelonEmulator_isMapShown(JNIEnv*, jobject)
+{
+    return melonDS::StylusControls::IsMapShown();
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_me_magnum_melonds_MelonEmulator_setSticks(JNIEnv*, jobject, jfloat leftX, jfloat leftY, jfloat rightX, jfloat rightY, jboolean stylusDown)
 {

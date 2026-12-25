@@ -22,6 +22,13 @@ internal fun Rect.toWidescreen(surfaceWidth: Int, sharesSurface: Boolean): Rect 
     return Rect(x, y + (height - lowHeight) / 2, width, lowHeight)
 }
 
+/** The area of the other DS screen, which shows a map, on top of this one: at the top right, next to the button with the item. */
+internal fun Rect.toCornerMap(): Rect {
+    val mapHeight = height * 27 / 100
+    val mapWidth = mapHeight * 4 / 3
+    return Rect(x + width - width * 36 / 256 - mapWidth, y + height * 3 / 100, mapWidth, mapHeight)
+}
+
 /**
  * Which DS screen gets 16:9: the only one on a panel as wide as that. If both screens share a panel it is the top one.
  */

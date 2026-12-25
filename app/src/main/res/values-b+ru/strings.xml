@@ -226,6 +226,8 @@
     <string name="video_frame_interpolation_summary">Дорисовывает промежуточные кадры в играх с 30 и 20 кадрами. Управление отстаёт на один кадр. Только Vulkan</string>
     <string name="video_sun_shadows">Тени от солнца</string>
     <string name="video_sun_shadows_summary">Деревья, дома и персонажи отбрасывают тени. Только Animal Crossing: Wild World и Phantom Hourglass (США), Vulkan</string>
+    <string name="video_corner_map">Карта в углу</string>
+    <string name="video_corner_map_summary">Карта со второго экрана поверх игры. Только Phantom Hourglass (США)</string>
     <string name="stylus_controls">Стики вместо стилуса</string>
     <string name="stylus_controls_summary">Левый стик – ходьба. A – говорить, брать, бросать. B – удар. X – вращение. Y – идти медленно. Правый стик – курсор, R2 прижимает стилус. Меню остаются на крестовине. Только Phantom Hourglass (США)</string>
     <string name="video_smooth_font">Гладкий шрифт</string>

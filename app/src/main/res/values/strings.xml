@@ -375,6 +375,8 @@
     <string name="video_frame_interpolation_summary">Adds frames in between to games which run at 30 or 20 fps. Controls react one frame later. Vulkan only</string>
     <string name="video_sun_shadows">Sun shadows</string>
     <string name="video_sun_shadows_summary">Trees, houses and characters cast shadows. Animal Crossing: Wild World and Phantom Hourglass (USA), Vulkan only</string>
+    <string name="video_corner_map">Map in the corner</string>
+    <string name="video_corner_map_summary">The map of the other screen on top of the game. Phantom Hourglass (USA) only</string>
     <string name="stylus_controls">Sticks instead of the stylus</string>
     <string name="stylus_controls_summary">Left stick: walk. A: talk, take, throw. B: slash. X: spin. Y: walk slowly. Right stick: cursor, R2 holds the stylus down. Menus stay on the d-pad. Phantom Hourglass (USA) only</string>
     <string name="video_smooth_font">Smooth font</string>

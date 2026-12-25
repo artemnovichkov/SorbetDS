@@ -465,6 +465,12 @@ class SharedPreferencesSettingsRepository(
         }
     }
 
+    override fun isCornerMapEnabled(): Flow<Boolean> {
+        return getOrCreatePreferenceSharedFlow("video_corner_map") {
+            preferences.getBoolean("video_corner_map", false)
+        }
+    }
+
     override fun isPlayLogEnabled(): Flow<Boolean> {
         return getOrCreatePreferenceSharedFlow("play_log") {
             preferences.getBoolean("play_log", false)
