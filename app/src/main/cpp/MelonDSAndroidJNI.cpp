@@ -50,6 +50,7 @@
 
 #include "GPU3D_PlayStats.h"
 #include "GPU3D_Widescreen.h"
+#include "StylusControls.h"
 #include "Platform.h"
 #include "WMService.h"
 
@@ -3274,6 +3275,30 @@ extern "C" JNIEXPORT void JNICALL
 Java_me_magnum_melonds_MelonEmulator_setWideScreens(JNIEnv*, jobject, jboolean top, jboolean bottom)
 {
     melonDS::Widescreen::SetWideScreens(top, bottom);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_setStylusControlsEnabled(JNIEnv*, jobject, jboolean enabled)
+{
+    melonDS::StylusControls::SetEnabled(enabled);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_me_magnum_melonds_MelonEmulator_areStylusControlsActive(JNIEnv*, jobject)
+{
+    return melonDS::StylusControls::IsActive();
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_setSticks(JNIEnv*, jobject, jfloat leftX, jfloat leftY, jfloat rightX, jfloat rightY, jboolean stylusDown)
+{
+    melonDS::StylusControls::SetSticks(leftX, leftY, rightX, rightY, stylusDown);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_me_magnum_melonds_MelonEmulator_getStylusCursor(JNIEnv*, jobject)
+{
+    return (jint)melonDS::StylusControls::GetCursor();
 }
 
 extern "C" JNIEXPORT void JNICALL

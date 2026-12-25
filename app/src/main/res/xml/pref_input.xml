@@ -27,6 +27,13 @@
         app:iconSpaceReserved="false" />
 
     <SwitchPreference
+            android:key="input_stylus_controls"
+            android:title="@string/stylus_controls"
+            android:summary="@string/stylus_controls_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="input_touch_haptic_feedback_enabled"
             android:title="@string/vibrate_on_touch"
             app:iconSpaceReserved="false"

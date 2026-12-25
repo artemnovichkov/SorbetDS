@@ -313,6 +313,17 @@ object MelonEmulator {
     /** The DS screens which are shown in 16:9, see GPU3D_Widescreen.h. */
     external fun setWideScreens(top: Boolean, bottom: Boolean)
 
+    /** Sticks and buttons instead of the stylus, see StylusControls.h. */
+    external fun setStylusControlsEnabled(enabled: Boolean)
+
+    /** Does the running game use them? */
+    external fun areStylusControlsActive(): Boolean
+
+    external fun setSticks(leftX: Float, leftY: Float, rightX: Float, rightY: Float, stylusDown: Boolean)
+
+    /** Bits 0-7: x, 8-15: y, 16: visible, 17: touches the screen. */
+    external fun getStylusCursor(): Int
+
     external fun setPlayLogEnabled(enabled: Boolean)
 
     /**

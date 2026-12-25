@@ -4,6 +4,9 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
+import me.magnum.melonds.MelonEmulator
+import android.graphics.Paint
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -38,6 +41,11 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutView(context, attrs) {
+    private companion object {
+        // see MelonEmulator.getStylusCursor
+        const val STYLUS_CURSOR_VISIBLE = 1 shl 16
+        const val STYLUS_CURSOR_DOWN = 1 shl 17
+    }
 
     @Inject
     lateinit var touchVibrator: TouchVibrator
@@ -52,6 +60,9 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     private var connectedControllersState: ConnectedControllersState = ConnectedControllersState.NoControllers
     private var slot2AnalogInput: Slot2AnalogInput? = null
     private var slot2AnalogHandler: Slot2AnalogInputHandler? = null
+    private var isStylusCursorEnabled = false
+    private var stylusCursor = 0
+    private val stylusCursorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val virtualButtonInputs = mutableMapOf<LayoutComponent, SingleButtonInputHandler>()
 
     fun setSlot2AnalogInput(input: Slot2AnalogInput) {
@@ -88,6 +99,44 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             getLayoutComponentView(kind)?.setPositionAndSize(Point(rect.x, rect.y), rect.width, rect.height)
         }
         updateScreenInputs()
+    }
+
+    /** Shows where the stylus is while the right stick moves it, on the panel with the touch screen of the DS. */
+    fun setStylusCursorEnabled(enabled: Boolean) {
+        if (enabled == isStylusCursorEnabled) return
+        isStylusCursorEnabled = enabled
+        stylusCursor = 0
+        if (enabled) postOnAnimation(::pollStylusCursor)
+        invalidate()
+    }
+
+    private fun pollStylusCursor() {
+        if (!isStylusCursorEnabled || !isAttachedToWindow) return
+        val cursor = MelonEmulator.getStylusCursor()
+        if (cursor != stylusCursor && (cursor or stylusCursor) and STYLUS_CURSOR_VISIBLE != 0) invalidate()
+        stylusCursor = cursor
+        postOnAnimation(::pollStylusCursor)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (isStylusCursorEnabled) postOnAnimation(::pollStylusCursor)
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        if (!isStylusCursorEnabled || stylusCursor and STYLUS_CURSOR_VISIBLE == 0) return
+        val screen = if (areScreensSwapped()) LayoutComponent.TOP_SCREEN else LayoutComponent.BOTTOM_SCREEN
+        val rect = getLayoutComponentView(screen)?.getRect() ?: return
+        val x = rect.x + ((stylusCursor and 0xFF) + 0.5f) * rect.width / 256
+        val y = rect.y + ((stylusCursor shr 8 and 0xFF) + 0.5f) * rect.height / 192
+        val pressed = stylusCursor and STYLUS_CURSOR_DOWN != 0
+        val radius = rect.height * if (pressed) 0.016f else 0.022f
+        for ((color, width) in listOf(Color.argb(170, 0, 0, 0) to radius * 0.55f, Color.WHITE to radius * 0.28f)) {
+            stylusCursorPaint.color = color
+            stylusCursorPaint.strokeWidth = width
+            canvas.drawCircle(x, y, radius, stylusCursorPaint)
+        }
     }
 
     fun areScreensSwapped(): Boolean {

@@ -225,7 +225,9 @@
     <string name="video_frame_interpolation">60 кадров в секунду</string>
     <string name="video_frame_interpolation_summary">Дорисовывает промежуточные кадры в играх с 30 и 20 кадрами. Управление отстаёт на один кадр. Только Vulkan</string>
     <string name="video_sun_shadows">Тени от солнца</string>
-    <string name="video_sun_shadows_summary">Деревья, дома и персонажи отбрасывают тени. Только Animal Crossing: Wild World (США) и Vulkan</string>
+    <string name="video_sun_shadows_summary">Деревья, дома и персонажи отбрасывают тени. Только Animal Crossing: Wild World и Phantom Hourglass (США), Vulkan</string>
+    <string name="stylus_controls">Стики вместо стилуса</string>
+    <string name="stylus_controls_summary">Левый стик – ходьба. A – говорить, брать, бросать. B – удар. X – вращение. Y – идти медленно. Правый стик – курсор, R2 прижимает стилус. Меню остаются на крестовине. Только Phantom Hourglass (США)</string>
     <string name="video_smooth_font">Гладкий шрифт</string>
     <string name="video_smooth_font_summary">Рисует буквы в репликах гладкими линиями. Только Animal Crossing: Wild World, Phantom Hourglass, Super Mario 64 DS (все – США) и Vulkan</string>
     <string name="video_model_smoothing">Сглаживание моделей</string>

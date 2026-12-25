@@ -5,6 +5,7 @@ import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import me.magnum.melonds.MelonEmulator
 import me.magnum.melonds.domain.model.ControllerConfiguration
 import me.magnum.melonds.domain.model.Input
 import me.magnum.melonds.domain.model.InputConfig
@@ -16,6 +17,15 @@ class InputProcessor(private val controllerConfiguration: ControllerConfiguratio
         private const val TAG = "InputProcessor"
         private const val SLOT2_ANALOG_LOG_INTERVAL_MS = 1500L
         private const val SLOT2_RAW_ANALOG_PRIORITY_MS = 150L
+        // They steer the stylus in a game with stylus controls, whatever they are assigned to.
+        private val stylusAxisCodes = setOf(
+            MotionEvent.AXIS_X,
+            MotionEvent.AXIS_Y,
+            MotionEvent.AXIS_Z,
+            MotionEvent.AXIS_RZ,
+            MotionEvent.AXIS_GAS,
+            MotionEvent.AXIS_RTRIGGER,
+        )
         private val slot2XAxisFallbackCodes = intArrayOf(
             MotionEvent.AXIS_X,
             MotionEvent.AXIS_HAT_X,
@@ -56,6 +66,9 @@ class InputProcessor(private val controllerConfiguration: ControllerConfiguratio
     private var slot2DigitalRightPressed = false
     private var slot2DigitalUpPressed = false
     private var slot2DigitalDownPressed = false
+    private var stylusKeyDown = false
+    private var stylusTriggerDown = false
+    private val sticks = FloatArray(4)
 
     init {
         val axis = controllerConfiguration.inputMapper.flatMap { inputConfig ->
@@ -76,6 +89,12 @@ class InputProcessor(private val controllerConfiguration: ControllerConfiguratio
             || keyEvent.isFromSource(InputDevice.SOURCE_DPAD)
             || keyEvent.device?.supportsSource(InputDevice.SOURCE_JOYSTICK) == true
             || keyEvent.device?.supportsSource(InputDevice.SOURCE_GAMEPAD) == true
+
+        if (keyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_R2 && MelonEmulator.areStylusControlsActive()) {
+            stylusKeyDown = keyEvent.action == KeyEvent.ACTION_DOWN
+            updateSticks()
+            return true
+        }
 
         processChordKeyEvent(keyEvent, fromController)?.let { return it }
         val input = controllerConfiguration.keyToInput(keyEvent.keyCode) ?: return false
@@ -155,8 +174,19 @@ class InputProcessor(private val controllerConfiguration: ControllerConfiguratio
     override fun onMotionEvent(motionEvent: MotionEvent): Boolean {
         if (isControllerMotionEvent(motionEvent)) {
             val slot2Handled = processSlot2AnalogFromMotionEvent(motionEvent)
+            val stylusControls = MelonEmulator.areStylusControlsActive()
+            if (stylusControls) {
+                sticks[0] = motionEvent.getAxisValue(MotionEvent.AXIS_X)
+                sticks[1] = motionEvent.getAxisValue(MotionEvent.AXIS_Y)
+                sticks[2] = motionEvent.getAxisValue(MotionEvent.AXIS_Z)
+                sticks[3] = motionEvent.getAxisValue(MotionEvent.AXIS_RZ)
+                stylusTriggerDown = maxOf(motionEvent.getAxisValue(MotionEvent.AXIS_GAS), motionEvent.getAxisValue(MotionEvent.AXIS_RTRIGGER)) > 0.4f
+                updateSticks()
+            }
 
-            val deviceAxis = axisStates.filterKeys { it.deviceId == null || it.deviceId == motionEvent.deviceId }
+            val deviceAxis = axisStates.filterKeys {
+                (it.deviceId == null || it.deviceId == motionEvent.deviceId) && !(stylusControls && it.axisCode in stylusAxisCodes)
+            }
             deviceAxis.forEach {
                 val axis = it.key
                 val axisState = it.value
@@ -180,10 +210,21 @@ class InputProcessor(private val controllerConfiguration: ControllerConfiguratio
                 }
                 axisState.value = clampedValue
             }
-            return slot2Handled || deviceAxis.isNotEmpty()
+            return slot2Handled || stylusControls || deviceAxis.isNotEmpty()
         } else {
             return false
         }
+    }
+
+    private fun updateSticks() {
+        MelonEmulator.setSticks(sticks[0], sticks[1], sticks[2], sticks[3], stylusKeyDown || stylusTriggerDown)
+    }
+
+    override fun releaseSticks() {
+        sticks.fill(0f)
+        stylusKeyDown = false
+        stylusTriggerDown = false
+        updateSticks()
     }
 
     override fun onMotionEventSlot2(motionEvent: MotionEvent): Boolean {

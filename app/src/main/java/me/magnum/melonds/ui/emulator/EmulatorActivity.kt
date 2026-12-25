@@ -262,6 +262,7 @@ open class EmulatorActivity : AppCompatActivity() {
     private val hasUsableSecondaryDisplay = mutableStateOf(false)
     private var dualPresetPriorSwap: Boolean? = null
     private var isSwappedForWidescreen = false
+    private var isStylusCursorEnabled = false
     private var presentation: ExternalPresentation? = null
         set(value) {
             field = value
@@ -1007,7 +1008,10 @@ open class EmulatorActivity : AppCompatActivity() {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 connectedControllerManager.managedControllers.collect {
                     slot2AnalogInput.clearPhysical()
-                    if (::nativeInputListener.isInitialized) nativeInputListener.releaseChordInputs()
+                    if (::nativeInputListener.isInitialized) {
+                        nativeInputListener.releaseChordInputs()
+                        nativeInputListener.releaseSticks()
+                    }
                 }
             }
         }
@@ -1032,6 +1036,16 @@ open class EmulatorActivity : AppCompatActivity() {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.secondaryScreenBackground.collectLatest {
                     presentation?.updateBackground(it)
+                }
+            }
+        }
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.areStylusControlsEnabled.collectLatest {
+                    MelonEmulator.setStylusControlsEnabled(it)
+                    isStylusCursorEnabled = it
+                    binding.viewLayoutControls.setStylusCursorEnabled(it)
+                    presentation?.layoutView?.setStylusCursorEnabled(it)
                 }
             }
         }
@@ -1780,6 +1794,7 @@ open class EmulatorActivity : AppCompatActivity() {
                     setFrontendInputHandler(frontendInputHandler)
                     setSystemInputHandler(melonTouchHandler)
                     setSlot2AnalogInput(slot2AnalogInput)
+                    setStylusCursorEnabled(isStylusCursorEnabled)
                     viewModel.runtimeLayout.value?.let {
                         updateLayout(it)
                     }
@@ -1977,7 +1992,10 @@ open class EmulatorActivity : AppCompatActivity() {
     }
 
     private fun setupSoftInput(layoutConfiguration: RuntimeInputLayoutConfiguration?) {
-        if (::nativeInputListener.isInitialized) nativeInputListener.releaseChordInputs()
+        if (::nativeInputListener.isInitialized) {
+            nativeInputListener.releaseChordInputs()
+            nativeInputListener.releaseSticks()
+        }
         if (layoutConfiguration != null) {
             setLayoutOrientation(layoutConfiguration.layoutOrientation)
             with(binding.viewLayoutControls) {
@@ -4372,7 +4390,10 @@ open class EmulatorActivity : AppCompatActivity() {
 
     private fun releaseVirtualButtonInputs() {
         if (!::binding.isInitialized) return
-        if (::nativeInputListener.isInitialized) nativeInputListener.releaseChordInputs()
+        if (::nativeInputListener.isInitialized) {
+            nativeInputListener.releaseChordInputs()
+            nativeInputListener.releaseSticks()
+        }
         binding.viewLayoutControls.releaseVirtualButtonInputs()
         presentation?.layoutView?.releaseVirtualButtonInputs()
         slot2AnalogInput.clear()

@@ -499,6 +499,8 @@ class EmulatorViewModel @Inject constructor(
         initialValue = settingsRepository.getControllerConfiguration(),
     )
 
+    val areStylusControlsEnabled = settingsRepository.areStylusControlsEnabled()
+
     private val _runtimeRendererConfiguration = MutableStateFlow<RuntimeRendererConfiguration?>(null)
     val runtimeRendererConfiguration = _runtimeRendererConfiguration.asStateFlow()
 

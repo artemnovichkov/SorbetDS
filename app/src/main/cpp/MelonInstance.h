@@ -10,6 +10,7 @@
 #include <thread>
 #include <mutex>
 #include <deque>
+#include "StylusControls.h"
 #include "Args.h"
 #include "AudioOutputTelemetry.h"
 #include "Configuration.h"
@@ -428,6 +429,7 @@ private:
     std::unique_ptr<SaveManager> gbaSave;
     std::unique_ptr<SaveManager> firmwareSave;
     u32 inputMask;
+    melonDS::StylusControls stylusControls;
     std::array<std::atomic<float>, Platform::MotionRotationZ + 1> motionData{0.0f, 0.0f, 9.80665f, 0.0f, 0.0f, 0.0f};
     std::atomic<float> slot2AnalogX = 0.0f;
     std::atomic<float> slot2AnalogY = 0.0f;

@@ -3816,6 +3816,7 @@ u32 MelonInstance::runFrame(bool frameskipSolicitado, u64 wmFrameDeadline)
             (void)deferredRenderer->SetFrameSubmissionDeferred(false);
     });
     processExactLiveGuideBeforeRunFrame();
+    stylusControls.Update(*nds);
     nds->TraceWMFrameBoundary(MelonDSAndroid::internalFilesDir);
     u32 nLines = nds->RunFrame(wmFrameDeadline);
     if (lowLatencyEnabled && currentRenderer == Renderer::Vulkan)
@@ -4175,6 +4176,7 @@ void MelonInstance::touchScreen(u16 x, u16 y)
 {
     abortExactLiveGuide(
         static_cast<std::uint32_t>(ExactLiveGuide::AbortReason::ExternalTouch));
+    stylusControls.OnFinger(true);
     nds->TouchScreen(x, y);
 }
 
@@ -4182,6 +4184,7 @@ void MelonInstance::releaseScreen()
 {
     abortExactLiveGuide(
         static_cast<std::uint32_t>(ExactLiveGuide::AbortReason::ExternalTouch));
+    stylusControls.OnFinger(false);
     nds->ReleaseScreen();
 }
 
@@ -4427,6 +4430,9 @@ std::string MelonInstance::getExactLiveGuideStatusJson() const
 
 void MelonInstance::pressKey(u32 key)
 {
+    if (stylusControls.OnKey(key, true))
+        return;
+
     // Special handling for Lid input
     if (key == 16 + 7)
     {
@@ -4441,6 +4447,9 @@ void MelonInstance::pressKey(u32 key)
 
 void MelonInstance::releaseKey(u32 key)
 {
+    if (stylusControls.OnKey(key, false))
+        return;
+
     // Special handling for Lid input
     if (key == 16 + 7)
     {

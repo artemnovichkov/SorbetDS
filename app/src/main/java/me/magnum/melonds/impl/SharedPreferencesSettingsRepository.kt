@@ -459,6 +459,12 @@ class SharedPreferencesSettingsRepository(
         return preferences.getBoolean("enable_rewind", false)
     }
 
+    override fun areStylusControlsEnabled(): Flow<Boolean> {
+        return getOrCreatePreferenceSharedFlow("input_stylus_controls") {
+            preferences.getBoolean("input_stylus_controls", false)
+        }
+    }
+
     override fun isPlayLogEnabled(): Flow<Boolean> {
         return getOrCreatePreferenceSharedFlow("play_log") {
             preferences.getBoolean("play_log", false)
