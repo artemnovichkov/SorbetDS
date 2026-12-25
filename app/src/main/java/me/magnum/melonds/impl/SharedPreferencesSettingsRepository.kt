@@ -459,6 +459,12 @@ class SharedPreferencesSettingsRepository(
         return preferences.getBoolean("enable_rewind", false)
     }
 
+    override fun isPlayLogEnabled(): Flow<Boolean> {
+        return getOrCreatePreferenceSharedFlow("play_log") {
+            preferences.getBoolean("play_log", false)
+        }
+    }
+
     override fun isSustainedPerformanceModeEnabled(): Boolean {
         return preferences.getBoolean("enable_sustained_performance", false)
     }

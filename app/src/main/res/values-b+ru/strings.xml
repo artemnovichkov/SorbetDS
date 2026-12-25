@@ -665,4 +665,10 @@
     <string name="screens_settings_title">Экраны</string>
     <string name="screens_settings_summary">Макеты, экран и настройки видео</string>
     <string name="screens_appearance_title">Внешний вид</string>
+    <string name="play_log">Журнал игры</string>
+    <string name="play_log_summary">Во время игры пишет скорость, нагрев и память в папку приложения на этом устройстве. Отметить проблему – нажать на правый стик</string>
+    <string name="input_mark_problem">Отметить проблему</string>
+    <string name="play_log_marked">Проблема %1$d отмечена</string>
+    <string name="play_log_mark_failed">Не удалось отметить проблему</string>
+    <string name="play_log_disabled">Журнал игры выключен, включите его в общих настройках</string>
 </resources>

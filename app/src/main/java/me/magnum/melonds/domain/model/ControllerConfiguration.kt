@@ -31,6 +31,7 @@ class ControllerConfiguration(
             Input.CYCLE_LAYOUT,
             Input.EXIT_GAME,
             Input.SCREENSHOT,
+            Input.MARK_PROBLEM,
         )
     }
 

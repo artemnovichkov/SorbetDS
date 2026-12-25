@@ -1279,4 +1279,10 @@
     <string name="panel_scaling">Scaling</string>
     <string name="panel_active">Active</string>
     <string name="panel_disabled">Disabled</string>
+    <string name="play_log">Play log</string>
+    <string name="play_log_summary">Records speed, heat and memory while you play, in the app\'s own folder on this device. Mark a problem with a click of the right stick</string>
+    <string name="input_mark_problem">Mark a problem</string>
+    <string name="play_log_marked">Problem %1$d marked</string>
+    <string name="play_log_mark_failed">Could not mark the problem</string>
+    <string name="play_log_disabled">The play log is off, turn it on in the general settings</string>
 </resources>

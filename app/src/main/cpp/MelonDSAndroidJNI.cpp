@@ -48,6 +48,7 @@
 #include "performancehint/PerformanceHintManagerFactory.h"
 #include "performancehint/PerformanceHintWorker.h"
 
+#include "GPU3D_PlayStats.h"
 #include "Platform.h"
 #include "WMService.h"
 
@@ -3211,6 +3212,80 @@ private:
 };
 }
 
+namespace {
+
+// Every frame for the play log. The app collects them every few seconds.
+class PlayLogRecorder {
+public:
+    static constexpr size_t Fields = 9;
+    static constexpr size_t MaxFrames = 4096;
+
+    void setEnabled(bool value) {
+        std::lock_guard<std::mutex> guard(lock);
+        rows.clear();
+        if (value)
+            rows.reserve(MaxFrames * Fields);
+        enabled.store(value, std::memory_order_relaxed);
+    }
+    bool active() const { return enabled.load(std::memory_order_relaxed); }
+
+    void add(uint64_t startNs, uint64_t workNs, uint64_t cpuNs, unsigned flags) {
+        using namespace melonDS;
+        const auto since = [](std::atomic<u32>& counter, u32& last) {
+            const u32 now = counter.load(std::memory_order_relaxed);
+            const u32 count = now - last;
+            last = now;
+            return static_cast<jlong>(count);
+        };
+        const jlong scenes = since(PlayStats::Scenes, lastScenes);
+        const jlong interpolated = since(PlayStats::Interpolated, lastInterpolated);
+        const jlong cuts = since(PlayStats::Cuts, lastCuts);
+        const jlong textures = since(PlayStats::Textures, lastTextures);
+        std::lock_guard<std::mutex> guard(lock);
+        if (!active() || rows.size() >= MaxFrames * Fields)
+            return;
+        rows.insert(rows.end(), {static_cast<jlong>(startNs), static_cast<jlong>(workNs / 1000),
+            static_cast<jlong>(cpuNs / 1000), static_cast<jlong>(flags),
+            static_cast<jlong>(PlayStats::Polygons.load(std::memory_order_relaxed)),
+            textures, scenes, interpolated, cuts});
+    }
+
+    std::vector<jlong> take() {
+        std::vector<jlong> result;
+        result.reserve(active() ? MaxFrames * Fields : 0);
+        std::lock_guard<std::mutex> guard(lock);
+        rows.swap(result);
+        return result;
+    }
+
+private:
+    std::mutex lock;
+    std::atomic<bool> enabled{false};
+    std::vector<jlong> rows;
+    u32 lastScenes = 0, lastInterpolated = 0, lastCuts = 0, lastTextures = 0;
+};
+
+PlayLogRecorder playLog;
+
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_setPlayLogEnabled(JNIEnv*, jobject, jboolean enabled)
+{
+    playLog.setEnabled(enabled);
+}
+
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_me_magnum_melonds_MelonEmulator_takePlayLogFrames(JNIEnv* env, jobject)
+{
+    const std::vector<jlong> rows = playLog.take();
+    const jsize size = static_cast<jsize>(rows.size());
+    jlongArray result = env->NewLongArray(size);
+    if (result != nullptr)
+        env->SetLongArrayRegion(result, 0, size, rows.data());
+    return result;
+}
+
 void* emulate(void*)
 {
     MelonDSAndroid::EmulationThreadCpuPolicy cpuPolicy;
@@ -3323,8 +3398,9 @@ void* emulate(void*)
 
         const bool multiplayerActive = MelonDSAndroid::Multiplayer::Active();
         cpuPolicy.setActive(multiplayerActive);
+        const bool recordPlayLog = playLog.active();
         const bool recordFrameTiming = frameTiming.active();
-        const uint64_t timingCpuStart = recordFrameTiming ? FrameTimingRecorder::threadCpuNs() : 0;
+        const uint64_t timingCpuStart = recordFrameTiming || recordPlayLog ? FrameTimingRecorder::threadCpuNs() : 0;
         auto frameStart = std::chrono::steady_clock::now();
         int timingFrame = -1;
 
@@ -3374,7 +3450,7 @@ void* emulate(void*)
         }
 
         auto frameDuration = std::chrono::steady_clock::now() - frameStart;
-        const uint64_t timingCpuEnd = recordFrameTiming ? FrameTimingRecorder::threadCpuNs() : 0;
+        const uint64_t timingCpuEnd = recordFrameTiming || recordPlayLog ? FrameTimingRecorder::threadCpuNs() : 0;
         {
             std::lock_guard<std::mutex> lock(performanceHintSessionLock);
             if (performanceHintSession != nullptr)
@@ -3463,22 +3539,28 @@ void* emulate(void*)
             lastTick = getCurrentMillis();
         }
 
-        if (recordFrameTiming && nLines > 0) {
+        if ((recordFrameTiming || recordPlayLog) && nLines > 0) {
             const unsigned timingFlags = (frameskipSolicitadoEsteFrame ? 1u : 0u)
                 | (frameskipConcedidoEsteFrame ? 2u : 0u)
                 | (isFastForwardEnabled.load(std::memory_order_relaxed) ? 4u : 0u)
                 | (vulkanDrsEnabled.load(std::memory_order_relaxed) ? 8u : 0u)
                 | (limitFps.load(std::memory_order_relaxed) && !wifiClient ? 16u : 0u)
                 | (static_cast<unsigned>(frameskipMode.load(std::memory_order_relaxed)) << 8u);
-            frameTiming.add({timingFrame, frameTiming.currentSegment(), nLines,
-                MelonDSAndroid::getVulkanRenderedInternalResolution(),
-                targetFps.load(std::memory_order_relaxed), timingFlags,
-                static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-                    frameStart.time_since_epoch()).count()),
-                static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(frameDuration).count()),
-                timingCpuEnd >= timingCpuStart ? timingCpuEnd - timingCpuStart : 0,
-                static_cast<uint64_t>(currentTick * 1000000.0),
-                MelonDSAndroid::vulkanUltimaEsperaColaNs.load(std::memory_order_relaxed)});
+            if (recordPlayLog)
+                playLog.add(static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                        frameStart.time_since_epoch()).count()),
+                    static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(frameDuration).count()),
+                    timingCpuEnd >= timingCpuStart ? timingCpuEnd - timingCpuStart : 0, timingFlags);
+            if (recordFrameTiming)
+                frameTiming.add({timingFrame, frameTiming.currentSegment(), nLines,
+                    MelonDSAndroid::getVulkanRenderedInternalResolution(),
+                    targetFps.load(std::memory_order_relaxed), timingFlags,
+                    static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                        frameStart.time_since_epoch()).count()),
+                    static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(frameDuration).count()),
+                    timingCpuEnd >= timingCpuStart ? timingCpuEnd - timingCpuStart : 0,
+                    static_cast<uint64_t>(currentTick * 1000000.0),
+                    MelonDSAndroid::vulkanUltimaEsperaColaNs.load(std::memory_order_relaxed)});
         }
 
         observedFrames++;

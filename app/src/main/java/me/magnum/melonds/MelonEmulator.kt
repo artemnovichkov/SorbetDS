@@ -310,6 +310,14 @@ object MelonEmulator {
 
     external fun takeScreenshot(): IntArray?
 
+    external fun setPlayLogEnabled(enabled: Boolean)
+
+    /**
+     * The frames since the last call, nine values each: start in ns, work and CPU time in us, flags,
+     * polygons, and the numbers of decoded textures, new scenes, interpolated scenes and scene cuts.
+     */
+    external fun takePlayLogFrames(): LongArray?
+
     external fun setFastForwardEnabled(enabled: Boolean)
 
     external fun isFastForwardEnabled(): Boolean

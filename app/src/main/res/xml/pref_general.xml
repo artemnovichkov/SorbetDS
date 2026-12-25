@@ -53,6 +53,13 @@
             app:iconSpaceReserved="false"
             android:defaultValue="false" />
 
+    <SwitchPreference
+            android:key="play_log"
+            android:title="@string/play_log"
+            android:summary="@string/play_log_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
     <me.magnum.melonds.ui.settings.preferences.StoragePickerPreference
             android:key="screenshot_directory"
             android:title="@string/screenshot_directory"

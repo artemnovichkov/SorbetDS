@@ -40,6 +40,7 @@ interface SettingsRepository {
     fun isRtcSyncOnResumeEnabled(): Boolean
     fun isRewindEnabled(): Boolean
     fun isSustainedPerformanceModeEnabled(): Boolean
+    fun isPlayLogEnabled(): Flow<Boolean>
     fun isAppLogFileEnabled(): Boolean
     fun observeAppLogFileEnabled(): Flow<Boolean>
     fun isTouchScreenSystemGestureExclusionEnabled(): Boolean

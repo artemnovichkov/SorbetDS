@@ -17,13 +17,17 @@ import kotlin.math.roundToInt
 
 internal data class LayoutPreviewSource(val view: SurfaceView, val area: Rect)
 
-internal suspend fun LayoutPreviewSource.capturePausedLcd(handler: Handler): Bitmap? {
+internal suspend fun LayoutPreviewSource.capturePausedLcd(handler: Handler, fullSize: Boolean = false): Bitmap? {
     val width = view.width
     val height = view.height
     if (width <= 0 || height <= 0 || !view.holder.surface.isValid) return null
     val crop = AndroidRect(area.x, area.y, area.right, area.bottom)
     if (!crop.intersect(0, 0, width, height)) return null
-    val lcd = Bitmap.createBitmap(256, 192, Bitmap.Config.ARGB_8888)
+    val lcd = Bitmap.createBitmap(
+        if (fullSize) crop.width() else 256,
+        if (fullSize) crop.height() else 192,
+        Bitmap.Config.ARGB_8888,
+    )
     val direct = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
     if (direct) {
         return if (copyPausedLcd(view, crop, lcd, handler)) lcd else null
@@ -40,7 +44,7 @@ internal suspend fun LayoutPreviewSource.capturePausedLcd(handler: Handler): Bit
         (crop.right * sx).roundToInt().coerceIn(left + 1, full.width),
         (crop.bottom * sy).roundToInt().coerceIn(top + 1, full.height),
     )
-    Canvas(lcd).drawBitmap(full, scaled, AndroidRect(0, 0, 256, 192), Paint(Paint.FILTER_BITMAP_FLAG))
+    Canvas(lcd).drawBitmap(full, scaled, AndroidRect(0, 0, lcd.width, lcd.height), Paint(Paint.FILTER_BITMAP_FLAG))
     return lcd
 }
 

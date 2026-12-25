@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import android.graphics.Bitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -131,6 +133,7 @@ import me.magnum.melonds.domain.repositories.SettingsRepository
 import me.magnum.melonds.domain.services.EmulatorManager
 import me.magnum.melonds.impl.ShaderCompileTimeStore
 import me.magnum.melonds.impl.ScreenshotFileManager
+import me.magnum.melonds.impl.playlog.PlayLog
 import me.magnum.melonds.impl.emulator.AndroidEmulatorManager
 import me.magnum.melonds.impl.emulator.EmulatorSession
 import me.magnum.melonds.impl.emulator.LeaderboardTrackerUpdateLogLimiter
@@ -271,6 +274,7 @@ class EmulatorViewModel @Inject constructor(
     private val saveStatesRepository: SaveStatesRepository,
     private val screenshotFrameBufferProvider: ScreenshotFrameBufferProvider,
     private val screenshotFileManager: ScreenshotFileManager,
+    private val playLog: PlayLog,
     private val uiLayoutProvider: UILayoutProvider,
     private val emulatorManager: EmulatorManager,
     private val emulatorSession: EmulatorSession,
@@ -281,6 +285,8 @@ class EmulatorViewModel @Inject constructor(
 
     private val sessionCoroutineScope = EmulatorSessionCoroutineScope()
     private var screenshotJob: Job? = null
+    private var playLogJob: Job? = null
+    private var markProblemJob: Job? = null
 
     data class HeavyShaderCompileRequest(
         val presetName: String,
@@ -935,6 +941,7 @@ class EmulatorViewModel @Inject constructor(
                     DebugCommandStateStore.onRunningRomReady(rom.uri, rom.name)
                     startTrackingFps()
                     if (PhantomPlayer.current == null) startTrackingPlayTime(rom)
+                    startPlayLog(rom)
                 }
             }
         } catch (exception: Throwable) {
@@ -2189,6 +2196,46 @@ class EmulatorViewModel @Inject constructor(
                     requestExitRom(exitContext)
                 }
                 decision.followUp
+            }
+        }
+    }
+
+    private fun startPlayLog(rom: Rom) {
+        val previous = playLogJob
+        playLogJob = sessionCoroutineScope.launch {
+            previous?.cancelAndJoin()
+            val gameCode = getRomInfo(rom)?.gameCode ?: "none"
+            settingsRepository.isPlayLogEnabled().distinctUntilChanged().collectLatest { enabled ->
+                if (enabled) playLog.record(gameCode, rom.fileName)
+            }
+        }
+    }
+
+    /** [capture] takes the pictures of the top and the bottom screen, before the game is paused. */
+    fun markProblem(capture: suspend () -> Pair<Bitmap?, Bitmap?>) {
+        if (_emulatorState.value !is EmulatorState.RunningRom || markProblemJob?.isActive == true) return
+        if (multiplayerOperationBlocked()) return
+        markProblemJob = sessionCoroutineScope.launch {
+            try {
+                if (settingsRepository.isPlayLogEnabled().first().not()) {
+                    _toastEvent.emit(ToastEvent.PlayLogDisabled)
+                    return@launch
+                }
+                val (top, bottom) = withContext(Dispatchers.Main) { capture() }
+                val number = playLog.mark(top, bottom) { uri ->
+                    emulatorManager.pauseEmulator()
+                    try {
+                        emulatorManager.saveState(uri)
+                    } finally {
+                        resumeEmulatorIfSessionCanRun()
+                    }
+                }
+                _toastEvent.emit(number?.let { ToastEvent.ProblemMarked(it) } ?: ToastEvent.ProblemMarkFailed)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (exception: Exception) {
+                Log.w("PlayLog", "Mark failed", exception)
+                _toastEvent.emit(ToastEvent.ProblemMarkFailed)
             }
         }
     }

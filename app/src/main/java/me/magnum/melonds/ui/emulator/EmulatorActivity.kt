@@ -385,6 +385,10 @@ open class EmulatorActivity : AppCompatActivity() {
             viewModel.takeScreenshot()
         }
 
+        override fun onMarkProblem() {
+            viewModel.markProblem { capturePausedLayoutPreview(fullSize = true) }
+        }
+
         override fun onRewind() {
             viewModel.onOpenRewind()
         }
@@ -1089,6 +1093,9 @@ open class EmulatorActivity : AppCompatActivity() {
                         ToastEvent.QuickSaveSuccessful -> getString(R.string.saved) to Toast.LENGTH_SHORT
                         ToastEvent.QuickLoadSuccessful -> getString(R.string.loaded) to Toast.LENGTH_SHORT
                         is ToastEvent.ScreenshotSaved -> getString(R.string.screenshot_saved, it.fileName) to Toast.LENGTH_SHORT
+                        is ToastEvent.ProblemMarked -> getString(R.string.play_log_marked, it.number) to Toast.LENGTH_SHORT
+                        ToastEvent.ProblemMarkFailed -> getString(R.string.play_log_mark_failed) to Toast.LENGTH_LONG
+                        ToastEvent.PlayLogDisabled -> getString(R.string.play_log_disabled) to Toast.LENGTH_LONG
                         ToastEvent.ScreenshotFailed -> getString(R.string.screenshot_failed) to Toast.LENGTH_LONG
                         ToastEvent.RewindNotEnabled -> getString(R.string.rewind_not_enabled) to Toast.LENGTH_SHORT
                         ToastEvent.RewindNotAvailableWhileRAHardcoreModeEnabled -> getString(R.string.rewind_unavailable_ra_hardcore_enabled) to Toast.LENGTH_LONG
@@ -2548,13 +2555,13 @@ open class EmulatorActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun capturePausedLayoutPreview() = coroutineScope {
+    private suspend fun capturePausedLayoutPreview(fullSize: Boolean = false) = coroutineScope {
         val main = resolveMainScreenPresentationAreas()
         val secondary = presentation?.layoutPreviewSources()
         val top = (main.topScreenRect ?: main.hybridTopScreenRect)?.let { LayoutPreviewSource(binding.surfaceMain, it) } ?: secondary?.first
         val bottom = (main.bottomScreenRect ?: main.hybridBottomScreenRect)?.let { LayoutPreviewSource(binding.surfaceMain, it) } ?: secondary?.second
-        val topFrame = async { top?.capturePausedLcd(handler) }
-        val bottomFrame = async { bottom?.capturePausedLcd(handler) }
+        val topFrame = async { top?.capturePausedLcd(handler, fullSize) }
+        val bottomFrame = async { bottom?.capturePausedLcd(handler, fullSize) }
         topFrame.await() to bottomFrame.await()
     }
 
