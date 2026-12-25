@@ -68,8 +68,6 @@ class RomListActivity : AppCompatActivity() {
     private var romBrowserDpadDownGate: (() -> Boolean)? = null
     private var brandIntroConsumed = false
     private var brandIntroStartedAt = 0L
-    internal var alternativeLauncherIcon = false
-        private set
 
     private val externalInfoController by lazy { me.magnum.melonds.ui.common.ExternalInfoDisplayController(this) }
     private val highlightedRom = kotlinx.coroutines.flow.MutableStateFlow<Rom?>(null)
@@ -79,7 +77,6 @@ class RomListActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         brandIntroConsumed = savedInstanceState?.getBoolean(KEY_BRAND_INTRO_CONSUMED) ?: false
         brandIntroStartedAt = savedInstanceState?.getLong(KEY_BRAND_INTRO_STARTED) ?: 0L
-        alternativeLauncherIcon = me.magnum.melonds.ui.common.LauncherIcon.isAlternative(this)
         installSplashScreen().setOnExitAnimationListener { it.remove() }
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)

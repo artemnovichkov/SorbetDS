@@ -115,7 +115,7 @@
     <string name="mp_join_ip">I\'m connected · Join</string>
 
     <string name="mp_perm_title">Play with consoles nearby</string>
-    <string name="mp_perm_body">Android will ask for «%1$s». WatermelonDS uses it only for rooms.</string>
+    <string name="mp_perm_body">Android will ask for «%1$s». SorbetDS uses it only for rooms.</string>
     <string name="mp_continue">Continue</string>
     <string name="mp_not_now">Not now</string>
     <string name="mp_perm_without">Nearby devices permission is required to join or create a Direct room.</string>

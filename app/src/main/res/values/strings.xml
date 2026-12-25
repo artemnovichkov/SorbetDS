@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">WatermelonDS</string>
+    <string name="app_name">SorbetDS</string>
 
     <string name="ok">OK</string>
     <string name="yes">Yes</string>
@@ -44,7 +44,7 @@
     <string name="frontend_rom_name_not_found">No accessible ROM in the library has the exact file name “%1$s”.\n\nROM folders searched:\n%2$s</string>
     <string name="frontend_no_readable_rom_folders">No configured ROM folder is readable.</string>
     <string name="frontend_rom_name_ambiguous">More than one ROM in the library is named “%1$s”. Configure your frontend to send the full path to the copy you want to open.</string>
-    <string name="frontend_rom_unverified_location">WatermelonDS could not verify the file in a configured, accessible ROM folder. Check your ROM folders and send the full path or a document from one of those folders.</string>
+    <string name="frontend_rom_unverified_location">SorbetDS could not verify the file in a configured, accessible ROM folder. Check your ROM folders and send the full path or a document from one of those folders.</string>
     <string name="frontend_save_missing_directory">Choose a save file directory in Settings → Save Files, or enable Save next to ROM file.</string>
     <string name="frontend_save_open_library">Open library</string>
     <string name="error_load_rom">Could not load ROM</string>
@@ -334,8 +334,8 @@
     <string name="jit_not_supported">JIT is only supported in 64 bit devices.</string>
     <string name="save_internal_config_as_file">Save internal config as a file</string>
     <string name="save_internal_config_as_file_summary">Keeps melonDualDS.opts synchronized in the save-file directory, or in a ROM directory when no save-file directory is configured.</string>
-    <string name="system_app_log_file_enabled">WatermelonDS Log</string>
-    <string name="system_app_log_file_enabled_summary">Creates WatermelonDS.txt in the first ROM folder and records app, native, and core logcat lines for debugging. Enable only while reproducing an issue.</string>
+    <string name="system_app_log_file_enabled">SorbetDS Log</string>
+    <string name="system_app_log_file_enabled_summary">Creates SorbetDS.txt in the first ROM folder and records app, native, and core logcat lines for debugging. Enable only while reproducing an issue.</string>
     <string name="system_dldi_sd_card_enabled">Enable DLDI / Homebrew SD</string>
     <string name="system_dldi_sd_card_enabled_summary">Mounts a virtual SD card for DLDI homebrew. Needed by apps like ZXDS.</string>
     <string name="system_dldi_sd_card_dir">DLDI SD folder</string>
@@ -533,8 +533,8 @@
     <string name="hardcore_mode">Hardcore mode</string>
     <string name="hardcore_mode_summary">Allows hardcore achievements to be earned. Cheats, save states, slow-motion, and rewind are disabled</string>
     <string name="ra_offline_backend_title">Offline achievements provider</string>
-    <string name="ra_offline_backend_summary">Choose the built-in WatermelonDS provider or RAOfflineProxy</string>
-    <string name="ra_offline_backend_built_in">Built into WatermelonDS</string>
+    <string name="ra_offline_backend_summary">Choose the built-in SorbetDS provider or RAOfflineProxy</string>
+    <string name="ra_offline_backend_built_in">Built into SorbetDS</string>
     <string name="ra_offline_backend_proxy">RAOfflineProxy</string>
     <string name="ra_offline_proxy_active_summary">RAOfflineProxy is active. Restart the current game session after a provider change.</string>
     <string name="ra_offline_proxy_not_active">RAOfflineProxy is selected but is not active. Start RAOfflineProxy before starting a game.</string>
@@ -1139,7 +1139,7 @@
 
     <string-array name="external_display_mode_options">
         <item>Mirror</item>
-        <item>WatermelonDS</item>
+        <item>SorbetDS</item>
     </string-array>
 
     <string-array name="audio_interpolation_options">
@@ -1245,7 +1245,7 @@
     <string name="freedreno_summary">Advanced Turnip/Freedreno options. Leave empty for driver defaults. Changes require an app restart. Unsupported options may be ignored by your driver.</string>
     <string name="freedreno_default">Driver default</string>
     <string name="freedreno_invalid">Use at most 2048 ASCII characters without line breaks.</string>
-    <string name="freedreno_restart">Restart WatermelonDS to save and apply this change.</string>
+    <string name="freedreno_restart">Restart SorbetDS to save and apply this change.</string>
     <string name="freedreno_name_fd_dev_features" translatable="false">FD_DEV_FEATURES</string>
     <string name="freedreno_name_tu_debug" translatable="false">TU_DEBUG</string>
     <string name="freedreno_name_fd_mesa_debug" translatable="false">FD_MESA_DEBUG</string>

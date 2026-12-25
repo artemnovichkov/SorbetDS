@@ -49,7 +49,8 @@ android {
     compileSdk = AppConfig.compileSdkVersion
     ndkVersion = AppConfig.ndkVersion
     defaultConfig {
-        applicationId = "me.magnum.melondualds"
+        // Another ID, for example to update an existing install: sorbetds.applicationId in local.properties
+        applicationId = gradleLocalProperties(rootDir, providers).getProperty("sorbetds.applicationId") ?: "com.artemnovichkov.sorbetds"
         minSdk = AppConfig.minSdkVersion
         targetSdk = AppConfig.targetSdkVersion
         versionCode = AppConfig.versionCode
@@ -151,7 +152,7 @@ android {
 androidComponents {
     onVariants(selector().withName("gitHubProdDebug")) { variant ->
         // Keep prod-debug distinct from other debug/release variants.
-        variant.manifestPlaceholders.put("appName", "debug WatermelonDS")
+        variant.manifestPlaceholders.put("appName", "SorbetDS Dev")
         variant.sources.res?.addStaticSourceDirectory("src/nightly/res")
     }
 }

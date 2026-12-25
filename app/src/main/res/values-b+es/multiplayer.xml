@@ -115,7 +115,7 @@
     <string name="mp_join_ip">Ya me conecté · Entrar</string>
 
     <string name="mp_perm_title">Juega con consolas cerca</string>
-    <string name="mp_perm_body">Android te pedirá «%1$s». WatermelonDS sólo lo usa para las salas.</string>
+    <string name="mp_perm_body">Android te pedirá «%1$s». SorbetDS sólo lo usa para las salas.</string>
     <string name="mp_continue">Continuar</string>
     <string name="mp_not_now">Ahora no</string>
     <string name="mp_perm_without">Se requiere el permiso de dispositivos cercanos para entrar o crear una sala Direct.</string>

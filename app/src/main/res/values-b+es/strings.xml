@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">WatermelonDS</string>
+    <string name="app_name">SorbetDS</string>
     
     <string name="ok">Ok</string>
     <string name="yes">Sí</string>
@@ -39,7 +39,7 @@
     <string name="frontend_rom_name_not_found">Ninguna ROM accesible en la biblioteca tiene el nombre de archivo exacto «%1$s».\n\nCarpetas de ROM consultadas:\n%2$s</string>
     <string name="frontend_no_readable_rom_folders">No hay carpetas de ROM configuradas que se puedan leer.</string>
     <string name="frontend_rom_name_ambiguous">Hay más de una ROM llamada «%1$s» en la biblioteca. Configura el frontend para que envíe la ruta completa de la copia que quieres abrir.</string>
-    <string name="frontend_rom_unverified_location">WatermelonDS no pudo comprobar que el archivo esté en una carpeta de ROM configurada y accesible. Revisa tus carpetas de ROM y envía la ruta completa o un documento de una de esas carpetas.</string>
+    <string name="frontend_rom_unverified_location">SorbetDS no pudo comprobar que el archivo esté en una carpeta de ROM configurada y accesible. Revisa tus carpetas de ROM y envía la ruta completa o un documento de una de esas carpetas.</string>
     <string name="frontend_save_missing_directory">Elige una carpeta de guardados en Ajustes → Archivos de guardado o activa Guardar junto a la ROM.</string>
     <string name="frontend_save_open_library">Abrir biblioteca</string>
     <string name="error_load_rom">No se pudo cargar la ROM</string>
@@ -212,8 +212,8 @@
     <string name="jit_not_supported">JIT solamente es compatible con dispositivos de 64 bits.</string>
     <string name="save_internal_config_as_file">Guardar configuración interna como archivo</string>
     <string name="save_internal_config_as_file_summary">Mantiene melonDualDS.opts sincronizado en el directorio de archivos de guardado, o en una ruta de ROMs si no hay directorio de guardado configurado.</string>
-    <string name="system_app_log_file_enabled">WatermelonDS Log</string>
-    <string name="system_app_log_file_enabled_summary">Crea WatermelonDS.txt en la primera carpeta de ROMs y registra líneas logcat de app, nativo y core para depurar. Actívalo solo mientras reproduces un problema.</string>
+    <string name="system_app_log_file_enabled">SorbetDS Log</string>
+    <string name="system_app_log_file_enabled_summary">Crea SorbetDS.txt en la primera carpeta de ROMs y registra líneas logcat de app, nativo y core para depurar. Actívalo solo mientras reproduces un problema.</string>
     <string name="backup_settings">Respaldar ajustes</string>
     <string name="restore_settings">Restaurar ajustes</string>
     <string name="settings_backup_success">Respaldo de ajustes creado.\n\nSe omitieron:\n&#8226; Token de sesión de RetroAchievements\n&#8226; Directorios de búsqueda de ROMs\n&#8226; Directorio de DS BIOS\n&#8226; Directorio de DSi BIOS</string>
@@ -693,7 +693,7 @@
     <string name="freedreno_summary">Opciones avanzadas de Turnip/Freedreno. Deja vacío para usar los valores del driver. Los cambios requieren reiniciar la app. El driver puede ignorar opciones no compatibles.</string>
     <string name="freedreno_default">Predeterminado del driver</string>
     <string name="freedreno_invalid">Usa como máximo 2048 caracteres ASCII sin saltos de línea.</string>
-    <string name="freedreno_restart">Reinicia WatermelonDS para guardar y aplicar este cambio.</string>
+    <string name="freedreno_restart">Reinicia SorbetDS para guardar y aplicar este cambio.</string>
     <string name="freedreno_restart_button">Reiniciar</string>
     <string name="freedreno_save_failed">No se pudo guardar el ajuste. Pulsa Reiniciar para volver a intentarlo.</string>
     <string name="video_vulkan_driver_import_other_gpu">Instala un ZIP de un driver Vulkan compatible con tu GPU. Si el driver no se puede abrir, el emulador usa el del sistema.</string>

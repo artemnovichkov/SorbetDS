@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets
 
 private const val MAX_LOGGED_RA_PARAMETER_VALUE_LENGTH = 200
 private val REDACTED_RA_PARAMETER_KEYS = setOf("m", "p", "t", "u", "v", "x")
-const val RETROACHIEVEMENTS_USER_AGENT = "melonDualDS-android/0.7.0"
+const val RETROACHIEVEMENTS_USER_AGENT = "SorbetDS-android/0.1.0"
 
 internal fun sanitizeRaRequestParameterValue(key: String, value: String): String {
     if (key in REDACTED_RA_PARAMETER_KEYS) {

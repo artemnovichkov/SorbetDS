@@ -81,7 +81,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharedFlow
 import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.rom.Rom
-import me.magnum.melonds.ui.common.WatermelonMark
+import me.magnum.melonds.ui.common.SorbetMark
 import me.magnum.melonds.ui.theme.SpaceGrotesk
 import me.magnum.melonds.ui.theme.watermelon
 
@@ -407,7 +407,7 @@ fun MultiplayerHub(
         }
     }
     Column(Modifier.fillMaxSize()) {
-        MultiplayerHeader(multiplayerTitle(), onBack = null, leading = { WatermelonMark(width = 34.dp) }) {
+        MultiplayerHeader(multiplayerTitle(), onBack = null, leading = { SorbetMark(width = 34.dp) }) {
             Pressable(onClick = onProfile, modifier = if (compact) Modifier.size(48.dp) else Modifier,
                 shape = RoundedCornerShape(21.dp), background = colors.surface2, border = null,
                 label = stringResource(R.string.mp_profile_cd, profile.nickname)) {

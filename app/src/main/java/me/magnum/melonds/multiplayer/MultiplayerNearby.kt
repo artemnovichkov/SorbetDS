@@ -21,6 +21,7 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
 
 object MultiplayerNearby {
+    // Stays the name of the app this one is based on: other players' apps know it, and the protocol is the same
     const val OWN_APP = "WatermelonDS"
     const val OTHER_APP = "SeedlessDS"
 

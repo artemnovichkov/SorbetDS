@@ -8,13 +8,17 @@
 import csv
 import json
 import pathlib
+import re
 import statistics
 import subprocess
 import sys
 
-APP = "me.magnum.melondualds.dev"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SETTINGS = ROOT / "local.properties"
+OWN_ID = re.search(r"^sorbetds\.applicationId=(\S+)", SETTINGS.read_text() if SETTINGS.exists() else "", re.M)
+APP = (OWN_ID[1] if OWN_ID else "com.artemnovichkov.sorbetds") + ".dev"
 REMOTE = f"/sdcard/Android/data/{APP}/files/playlog"
-LOCAL = pathlib.Path(__file__).resolve().parent.parent / "playlog"
+LOCAL = ROOT / "playlog"
 BUDGET = 16.7
 WINDOW = 10
 FAST_FORWARD = 4

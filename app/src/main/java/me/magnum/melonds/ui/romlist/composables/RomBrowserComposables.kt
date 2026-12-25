@@ -98,7 +98,7 @@ import me.magnum.melonds.domain.model.RomViewMode
 import me.magnum.melonds.domain.model.SortingMode
 import me.magnum.melonds.domain.model.SortingOrder
 import me.magnum.melonds.domain.model.rom.Rom
-import me.magnum.melonds.ui.common.WatermelonMark
+import me.magnum.melonds.ui.common.SorbetMark
 import me.magnum.melonds.ui.theme.SpaceGrotesk
 import me.magnum.melonds.ui.theme.WatermelonMono
 import me.magnum.melonds.ui.theme.watermelon
@@ -187,7 +187,7 @@ fun WatermelonLibraryHeader(
                         modifier = Modifier.heightIn(min = 56.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        WatermelonMark(
+                        SorbetMark(
                             Modifier
                                 .onGloballyPositioned { intro?.bounds = it.boundsInRoot() }
                                 .alpha(if (intro == null) 1f else 0f),
@@ -196,7 +196,7 @@ fun WatermelonLibraryHeader(
                         Spacer(Modifier.width(10.dp))
                         Text(
                             text = buildAnnotatedString {
-                                append("Watermelon")
+                                append("Sorbet")
                                 withStyle(SpanStyle(color = colors.green)) { append("DS") }
                             },
                             color = colors.text,

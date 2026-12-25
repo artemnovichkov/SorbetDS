@@ -87,7 +87,6 @@ class RomListFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val host = activity as? RomListActivity
         val brandIntroStartedAt = host?.beginBrandIntro()
-        val alternativeIcon = host?.alternativeLauncherIcon == true
         val allowRomConfiguration = arguments?.getBoolean(KEY_ALLOW_ROM_CONFIGURATION) ?: true
 
         backPressedCallback = object : OnBackPressedCallback(false) {
@@ -119,7 +118,7 @@ class RomListFragment : Fragment() {
                         } ?: state.continuePlaying.firstOrNull { it.uri.toString() == target }
                     }
 
-                    me.magnum.melonds.ui.common.WatermelonLaunchIntro(brandIntroStartedAt, alternativeIcon, { host?.finishBrandIntro() }) {
+                    me.magnum.melonds.ui.common.SorbetLaunchIntro(brandIntroStartedAt, { host?.finishBrandIntro() }) {
                         RomBrowserScreen(
                             state = state,
                             coverByUri = raCoverByUri,
