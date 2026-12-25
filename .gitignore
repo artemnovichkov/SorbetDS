@@ -16,3 +16,5 @@ rcheevos-api/bin/
 /playlog
 /CLAUDE.local.md
 /promo
+*.jks
+*.keystore
