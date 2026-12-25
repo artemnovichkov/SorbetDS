@@ -427,7 +427,8 @@ static void applyEnhancementConfiguration(JNIEnv* env, jobject enhancements)
     melonDS::ModelSmoothing::SetEnabled(flag("modelSmoothing"));
     melonDS::ScreenShading::SetFlags(
         (flag("ambientOcclusion") ? melonDS::ScreenShading::AmbientOcclusion : 0)
-        | (flag("rimLight") ? melonDS::ScreenShading::RimLight : 0));
+        | (flag("rimLight") ? melonDS::ScreenShading::RimLight : 0)
+        | (flag("sunShadows") ? melonDS::ScreenShading::SunShadows : 0));
 
     jstring directoryString = (jstring) env->GetObjectField(enhancements, env->GetFieldID(enhancementsClass, "textureDirectory", "Ljava/lang/String;"));
     const char* directory = env->GetStringUTFChars(directoryString, nullptr);

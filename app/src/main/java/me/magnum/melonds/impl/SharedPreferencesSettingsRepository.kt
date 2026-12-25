@@ -1310,6 +1310,7 @@ class SharedPreferencesSettingsRepository(
             flag("video_rim_light", false),
             flag("video_model_smoothing", false),
             flag("video_frame_interpolation", false),
+            flag("video_sun_shadows", false),
         )
         return combine(flags) {
             EnhancementConfiguration(
@@ -1322,6 +1323,7 @@ class SharedPreferencesSettingsRepository(
                 rimLight = it[5],
                 modelSmoothing = it[6],
                 frameInterpolation = it[7],
+                sunShadows = it[8],
             )
         }
     }

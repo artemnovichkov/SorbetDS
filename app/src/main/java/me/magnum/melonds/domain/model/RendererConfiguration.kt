@@ -16,6 +16,7 @@ data class EnhancementConfiguration(
     val rimLight: Boolean,
     val modelSmoothing: Boolean,
     val frameInterpolation: Boolean,
+    val sunShadows: Boolean,
 )
 
 data class RendererConfiguration(

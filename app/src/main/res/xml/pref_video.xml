@@ -98,6 +98,13 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_sun_shadows"
+            android:title="@string/video_sun_shadows"
+            android:summary="@string/video_sun_shadows_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="video_texture_upscaling"
             android:title="@string/video_texture_upscaling"
             android:summary="@string/video_texture_upscaling_summary"

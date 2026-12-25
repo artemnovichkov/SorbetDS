@@ -223,6 +223,8 @@
     <string name="video_widescreen_summary">Расширяет обзор в 3D на верхнем экране. 2D-графика растягивается. Полностью поддерживается Super Mario 64 DS (США), в других играх предметы у краёв могут пропадать</string>
     <string name="video_frame_interpolation">60 кадров в секунду</string>
     <string name="video_frame_interpolation_summary">Дорисовывает промежуточные кадры в играх с 30 и 20 кадрами. Управление отстаёт на один кадр. Только Vulkan</string>
+    <string name="video_sun_shadows">Тени от солнца</string>
+    <string name="video_sun_shadows_summary">Деревья, дома и персонажи отбрасывают тени. Только Animal Crossing: Wild World (США) и Vulkan</string>
     <string name="video_model_smoothing">Сглаживание моделей</string>
     <string name="video_model_smoothing_summary">Скругляет персонажей и предметы. Только Vulkan</string>
     <string name="video_ambient_occlusion">Затенение углов (AO)</string>
