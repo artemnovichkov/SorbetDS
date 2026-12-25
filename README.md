@@ -25,25 +25,47 @@ Select the Vulkan renderer: most features work only there.
 
 ### Any game
 
-| | Setting | What it does |
-|---|---|---|
-| <img src=".github/images/readme/textures.webp" width="420" alt="Roof and wall, pixels against sharp textures" /> | **Upscale textures 4x** | Redraws textures with xBRZ in the background. Also works with the Compute renderer. |
-| <img src=".github/images/readme/smooth-models.webp" width="420" alt="Link, straight edges against curves" /> | **Smooth models** | Rounds off characters and objects with curved triangles. |
-| <img src=".github/images/readme/ambient-occlusion.webp" width="420" alt="Town hall desk without and with soft shadows" /> | **Ambient occlusion**, **Rim light** | Soft shadows in corners and light on upper edges. Also works with Compute. |
-| <img src=".github/images/readme/fps.webp" width="420" alt="Walking at 20 and at 60 fps" /> | **60 fps** | Adds frames in between to games which run at 20 or 30 fps. Controls react one frame later. Slowed down 4x here. |
-| | **Widescreen 16:9** | Shows more of the world instead of stretching it. In games other than the three above, objects may disappear near the edges. |
-| | **Replace textures**, **Dump textures** | PNG packs, see [below](#texture-packs). |
+**Upscale textures 4x.** Redraws textures with xBRZ in the background. Also works with the Compute renderer.
+
+![Roof and wall, pixels against sharp textures](.github/images/readme/textures.webp)
+
+**Smooth models.** Rounds off characters and objects with curved triangles.
+
+![Link, straight edges against curves](.github/images/readme/smooth-models.webp)
+
+**Ambient occlusion** and **Rim light.** Soft shadows in corners and light on upper edges. Also work with Compute.
+
+![Town hall desk without and with soft shadows](.github/images/readme/ambient-occlusion.webp)
+
+**60 fps.** Adds frames in between to games which run at 20 or 30 fps. Controls react one frame later. Slowed down 4x here.
+
+![Walking at 20 and at 60 fps](.github/images/readme/fps.webp)
+
+**Widescreen 16:9.** Shows more of the world instead of stretching it. In games other than the three above, objects may disappear near the edges.
+
+**Replace textures** and **Dump textures.** PNG packs, see [below](#texture-packs).
 
 ### Tuned for a game
 
-| | Setting | Games |
-|---|---|---|
-| <img src=".github/images/readme/sun-shadows.webp" width="420" alt="Trees without and with shadows" /> | **Sun shadows** | Animal Crossing, Phantom Hourglass |
-| <img src=".github/images/readme/smooth-font.webp" width="420" alt="Speech with pixel and smooth letters" /> | **Smooth font** | All three |
-| <img src=".github/images/readme/props.webp" width="420" alt="Flat pots against round ones" /> | **3D models instead of flat pictures**: pots, barrels, stones and bushes | Phantom Hourglass |
-| <img src=".github/images/readme/item-icons.webp" width="420" alt="Item icons as pixels and as models" /> | **Detailed item icons**, drawn from the 3D models in your copy of the game | Phantom Hourglass |
-| | **Camera zoom-out**, up to 1.5x | All three |
-| | **Sticks instead of the stylus**, **Map in the corner**, **Stronger perspective**, **Even shading at walls** | Phantom Hourglass |
+**Sun shadows.** Animal Crossing and Phantom Hourglass.
+
+![Trees without and with shadows](.github/images/readme/sun-shadows.webp)
+
+**Smooth font.** All three games.
+
+![Speech with pixel and smooth letters](.github/images/readme/smooth-font.webp)
+
+**3D models instead of flat pictures.** Pots, barrels, stones and bushes in Phantom Hourglass.
+
+![Flat pots against round ones](.github/images/readme/props.webp)
+
+**Detailed item icons.** Phantom Hourglass. Drawn from the 3D models in your copy of the game.
+
+![Item icons as pixels and as models](.github/images/readme/item-icons.webp)
+
+**Camera zoom-out**, up to 1.5x. All three games.
+
+**Sticks instead of the stylus**, **Map in the corner**, **Stronger perspective**, **Even shading at walls.** Phantom Hourglass.
 
 Controls in Phantom Hourglass: the left stick walks, A talks, takes and throws, B slashes, X spins, Y walks slowly. The right stick moves a cursor, R2 holds the stylus down. Menus stay on the d-pad.
 
