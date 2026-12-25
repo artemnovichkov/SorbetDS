@@ -6,7 +6,7 @@
 
 <p align="center">Remastering Nintendo DS games on the fly. An experiment for one handheld, the AYN Thor.</p>
 
-<p align="center"><a href="https://artemnovichkov.github.io/SorbetDS/"><b>Compare before and after on the website</b></a></p>
+<p align="center"><a href="https://artemnovichkov.github.io/SorbetDS/"><b>Compare before and after on the website</b></a> · <a href="https://github.com/artemnovichkov/SorbetDS/releases/latest"><b>Download the APK</b></a></p>
 
 ![Phantom Hourglass, the original on the left and SorbetDS on the right](.github/images/readme/zelda.webp)
 ![Super Mario 64 DS, the original on the left and SorbetDS on the right](.github/images/readme/mario.webp)
@@ -18,12 +18,12 @@ SorbetDS is a fork of [WatermelonDS](https://github.com/SapphireRhodonite/Waterm
 
 - **It is tested on one device**, the AYN Thor (Snapdragon 8 Gen 2, Adreno 740, Android 13). Other devices may be slow or show a wrong picture.
 - **It is tuned for three games, USA versions only:** Super Mario 64 DS, Phantom Hourglass and Animal Crossing: Wild World. Other games get the general features only.
-- **It is an experiment.** There is no APK, and I do not promise support. For everyday play use [WatermelonDS](https://github.com/SapphireRhodonite/WatermelonDS).
+- **It is an experiment.** Expect bugs, I do not promise support. For everyday play use [WatermelonDS](https://github.com/SapphireRhodonite/WatermelonDS).
 - You need your own copies of the games. Please do not ask for ROMs.
 
 ## Features
 
-Select the Vulkan renderer: most features work only there.
+In Settings > Screens select the Vulkan renderer, most features work only there, and set the internal resolution to 4x.
 
 ### Any game
 
@@ -96,6 +96,10 @@ Vulkan, 4x resolution, 16:9, everything on, 1000 frames on the Thor. A frame has
 3. Put them into `replace` next to `dump`; subfolders are fine. Turn **Replace textures** off and on to reload the pack.
 
 Please do not publish packs made from the original art of the games.
+
+## Install
+
+Download the APK from the [latest release](https://github.com/artemnovichkov/SorbetDS/releases/latest). It installs next to WatermelonDS and does not touch its data. Use copies of your saves.
 
 ## Building
 

@@ -36,6 +36,9 @@ a:focus-visible,button:focus-visible,video:focus-visible{outline:3px solid var(-
 .lead{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px 56px;align-items:end;padding-block:clamp(16px,2.4vw,30px) clamp(32px,3.4vw,44px)}
 h1{font-size:clamp(38px,5vw,64px)}
 .lead p{color:#D5D6F5}
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:18px;color:#D5D6F5;font-size:15px}
+.top .btn{background:var(--berry);color:#2B0010;font-weight:700;font-size:16px;text-decoration:none;padding:12px 20px;border-radius:99px}
+.top .btn:hover{background:#FF7C97}
 
 .cmp{position:relative;display:block;overflow:hidden;border-radius:14px;background:#000;aspect-ratio:16/9;--x:50%}
 .cmp img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;user-select:none;pointer-events:none}
@@ -96,7 +99,8 @@ footer a{color:#fff}footer p+p{margin-top:14px}
   <div class="bar"><a class="name" href="./"><img src="img/lolly.svg" alt="">SorbetDS</a><a href="https://github.com/artemnovichkov/SorbetDS">Source on GitHub</a></div>
   <div class="lead">
     <h1>DS games, remastered while you play</h1>
-    <p>SorbetDS is an experimental Android emulator for the AYN Thor. It sharpens, rounds and lights the game as it runs. The ROM stays as it is, and the app comes with no game art.</p>
+    <div><p>SorbetDS is an experimental Android emulator for the AYN Thor. It sharpens, rounds and lights the game as it runs. The ROM stays as it is, and the app comes with no game art.</p>
+      <div class="get"><a class="btn" id="get" href="https://github.com/artemnovichkov/SorbetDS/releases/latest">Download APK</a><span id="ver">Early version, on GitHub</span></div></div>
   </div>
   <div class="hero" id="hero">
     <div class="cmp">
@@ -174,8 +178,8 @@ footer a{color:#fff}footer p+p{margin-top:14px}
     <ul>
       <li>Tested on one device, the AYN Thor. Others may be slow or show a wrong picture.</li>
       <li>Tuned for the USA versions of three games. Other games get the general features only.</li>
-      <li>There is no APK, and support is not promised. For everyday play use <a href="https://github.com/SapphireRhodonite/WatermelonDS">WatermelonDS</a>.</li>
-      <li>You need your own copies of the games.</li>
+      <li>It is an early version, and support is not promised. For everyday play use <a href="https://github.com/SapphireRhodonite/WatermelonDS">WatermelonDS</a>.</li>
+      <li>You need your own copies of the games. Try it with copies of your saves.</li>
     </ul>
   </div>
   <div>
@@ -256,6 +260,17 @@ document.querySelectorAll('[data-game]').forEach(b => b.addEventListener('click'
   const [a, c] = [main.querySelector('.on'), main.querySelector('.off')];
   a.src = on.src; a.alt = b.dataset.name + ' in SorbetDS'; c.src = off.src; c.alt = b.dataset.name + ' as on a DS';
 }));
+
+// Without an answer from GitHub the button keeps leading to the release page
+fetch('https://api.github.com/repos/artemnovichkov/SorbetDS/releases/latest').then(r => r.ok ? r.json() : Promise.reject()).then(v => {
+  const apk = v.assets.find(a => a.name.endsWith('.apk'));
+  if (!apk) return;
+  document.querySelector('#get').href = apk.browser_download_url;
+  const note = document.querySelector('#ver'), link = document.createElement('a');
+  link.href = v.html_url; link.textContent = 'What’s new';
+  note.textContent = `${v.tag_name.replace(/^v/, 'Version ')}, ${Math.round(apk.size / 1e6)} MB. `;
+  note.append(link);
+}).catch(() => {});
 
 const fps = document.querySelector('.grid video');
 if (calm) fps.controls = true;

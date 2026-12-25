@@ -133,6 +133,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 - Название в приложении – SorbetDS; в коде остались имена `me.magnum.melonds` и `Watermelon*`, чтобы легче сравнивать с upstream. `MultiplayerNearby.OWN_APP` не менять: это протокол.
 - Иконка: `drawable/sorbet_icon.xml` и `sorbet_icon_alt.xml`, картинки для README – `.github/images/readme`.
 - Сайт: `docs/index.html`, GitHub Pages из `main` `/docs`, без сборки: https://artemnovichkov.github.io/SorbetDS/. Обновляется при пуше.
+- Релиз: собирать `:app:assembleGitHubProdRelease` только в чистом клоне, без `sorbetds.applicationId`: иначе APK получит чужой ID. Ключ подписи – `MELONDS_KEYSTORE*` в `local.properties`. Файл `SorbetDS-<версия>.apk`, тег `v<версия>`: по ним приложение находит обновление. Кнопка на сайте берёт последний релиз сама. Перед публикацией запустить на Thor: код сжат R8.
 - Собирается только `arm64-v8a`. Debug идёт с `RelWithDebInfo` (`-O3`, LTO), годится для замеров.
 - Сборка перегенерирует 3 заголовка `GPU3D_Vulkan_*FastModulate*FragmentData.h` в сабмодуле: другая версия `glslc` (сливает mul+add в fma). С этапа 1 закоммичены заголовки от `glslc` из NDK r30, лишних правок быть не должно.
 
