@@ -6,6 +6,8 @@
 
 <p align="center">Remastering Nintendo DS games on the fly. An experiment for one handheld, the AYN Thor.</p>
 
+<p align="center"><a href="https://artemnovichkov.github.io/SorbetDS/"><b>Compare before and after on the website</b></a></p>
+
 ![Phantom Hourglass, the original on the left and SorbetDS on the right](.github/images/readme/zelda.webp)
 ![Super Mario 64 DS, the original on the left and SorbetDS on the right](.github/images/readme/mario.webp)
 ![Animal Crossing: Wild World, the original on the left and SorbetDS on the right](.github/images/readme/animal-crossing.webp)
