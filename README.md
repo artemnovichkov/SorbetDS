@@ -10,7 +10,7 @@
 ![Super Mario 64 DS, the original on the left and SorbetDS on the right](.github/images/readme/mario.webp)
 ![Animal Crossing: Wild World, the original on the left and SorbetDS on the right](.github/images/readme/animal-crossing.webp)
 
-SorbetDS is a fork of [WatermelonDS](https://github.com/SapphireRhodonite/WatermelonDS), an Android emulator based on [melonDS](https://github.com/melonDS-emu/melonDS). It changes how the game is drawn while it runs: the ROM stays as it is, and no game art is included. Every improvement is a separate switch in the video settings, off by default.
+SorbetDS is a fork of [WatermelonDS](https://github.com/SapphireRhodonite/WatermelonDS), an Android emulator based on [melonDS](https://github.com/melonDS-emu/melonDS). It changes how the game is drawn while it runs: the ROM stays as it is, and no game art is included. Every improvement is a separate switch in the settings, and nothing changes until you turn them on.
 
 ## Before you try it
 
