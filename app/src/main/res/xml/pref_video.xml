@@ -79,6 +79,16 @@
             android:entryValues="@array/video_camera_zoom_values"
             android:defaultValue="0"/>
 
+    <ListPreference
+            android:key="video_perspective"
+            android:title="@string/video_perspective"
+            android:dialogTitle="@string/video_perspective"
+            android:summary="@string/video_perspective_summary"
+            app:iconSpaceReserved="false"
+            android:entries="@array/video_perspective_options"
+            android:entryValues="@array/video_perspective_values"
+            android:defaultValue="0"/>
+
     <SwitchPreference
             android:key="video_frame_interpolation"
             android:title="@string/video_frame_interpolation"

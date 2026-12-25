@@ -20,6 +20,7 @@ data class EnhancementConfiguration(
     val smoothFont: Boolean,
     val wallShading: Boolean,
     val cameraZoom: Int,
+    val perspective: Int,
 )
 
 data class RendererConfiguration(

@@ -221,6 +221,8 @@
     <string name="video_texture_upscaling_summary">Делает чётче текстуры 3D-моделей. Работает с Vulkan и Compute.</string>
     <string name="video_widescreen">Широкий экран 16:9</string>
     <string name="video_widescreen_summary">Расширяет обзор в 3D на широкой панели, 2D-графика растягивается. Animal Crossing: Wild World и Phantom Hourglass переходят на эту панель. Они и Super Mario 64 DS (все – США) поддерживаются полностью, в других играх предметы у краёв могут пропадать</string>
+    <string name="video_perspective">Усиление перспективы</string>
+    <string name="video_perspective_summary">%s. Близкие предметы крупнее. Только Phantom Hourglass (США)</string>
     <string name="video_camera_zoom">Отдаление камеры</string>
     <string name="video_frame_interpolation">60 кадров в секунду</string>
     <string name="video_frame_interpolation_summary">Дорисовывает промежуточные кадры в играх с 30 и 20 кадрами. Управление отстаёт на один кадр. Только Vulkan</string>
@@ -561,6 +563,12 @@
         <item>OpenGL</item>
         <item>Vulkan</item>
         <item>Compute</item>
+    </string-array>
+
+    <string-array name="video_perspective_options">
+        <item>Выключено</item>
+        <item>Среднее</item>
+        <item>Сильное</item>
     </string-array>
 
     <string-array name="video_camera_zoom_options">
