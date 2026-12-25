@@ -8,6 +8,7 @@
 #include <cstring>
 #include <memory>
 #include <mutex>
+#include <string>
 #include <utility>
 #include <vector>
 #if defined(__aarch64__)
@@ -24,6 +25,7 @@
 #include "VulkanDispatch.h"
 #include "VulkanPipelinePolicy.h"
 #include "VulkanFaithfulObjScanlineShaderData.h"
+#include "VulkanFaithfulFontShaderData.h"
 #include "VulkanFaithfulShaderData.h"
 #include "VulkanRenderer3dNativeProjectionShaderData.h"
 
@@ -812,6 +814,16 @@ constexpr VkDeviceSize kFaithfulCausalCaptureBackgroundOffset =
     kFaithfulCausalCaptureMaterialOffset
     + kFaithfulCausalScreenWidth * kFaithfulCausalScreenHeight
         * sizeof(u16);
+// Two copies of the registers with 16 words of frame data in the middle, then
+// the smooth font.
+constexpr VkDeviceSize kFaithfulFontOffset = (2u * (2u * 192u * 32u) + 16u) * 4u;
+constexpr VkDeviceSize kFaithfulRegsBytes =
+    kFaithfulFontOffset + sizeof(melonDS::SmoothFont::Parameters);
+// The smooth font pass writes a cell for every native pixel after the two words
+// of the composer: 3 words and a byte for each output pixel.
+constexpr u32 kFaithfulFontMaxScale = 8u;
+constexpr VkDeviceSize kFaithfulB1Bytes = 2u * 192u * 256u * 4u
+    * (2u + 3u + kFaithfulFontMaxScale * kFaithfulFontMaxScale / 4u);
 constexpr VkDeviceSize kFaithfulCausalBufferSize =
     kFaithfulCausalCaptureBackgroundOffset
     + kFaithfulCausalScreenWidth * kFaithfulCausalScreenHeight
@@ -3199,7 +3211,8 @@ void VulkanOutput::uploadFaithfulAtlas(melonDS::GPU& gpu)
         std::memcpy(regs + 2u * 192u * 32u * 4u,
                     sr->GetFaithfulPrevFrameMeta(), 16u * 4u);
         const auto font = melonDS::SmoothFont::GetParameters(gpu.NDS);
-        std::memcpy(regs + (2u * 192u * 32u + 11u) * 4u, &font, sizeof(font));
+        std::memcpy(regs + kFaithfulFontOffset, &font, sizeof(font));
+        faithfulFontActive[faithfulRing] = font.Flags != 0;
 
         std::memcpy(regs + (2u * 192u * 32u + 16u) * 4u,
                     sr->GetFaithfulLineRegs(0), 192u * 32u * 4u);
@@ -3655,6 +3668,11 @@ void VulkanOutput::destroyFaithfulDebugLocked()
         faithfulFinalNativeCellPipeline = VK_NULL_HANDLE;
     }
     faithfulFinalNativeSubtileSize = 4u;
+    if (faithfulFontPipeline != VK_NULL_HANDLE)
+    {
+        vkDestroyPipeline(device, faithfulFontPipeline, nullptr);
+        faithfulFontPipeline = VK_NULL_HANDLE;
+    }
     if (faithfulObjScanlinePipeline != VK_NULL_HANDLE)
     {
         vkDestroyPipeline(device, faithfulObjScanlinePipeline, nullptr);
@@ -3788,6 +3806,8 @@ bool VulkanOutput::ensureFaithfulPipelineCache()
                            melonDS_android_vulkan_faithful_comp_spv_len);
     shaderHash = a1Fnv1a64(shaderHash, melonDS_android_vulkan_faithful_obj_scanline_comp_spv,
                            melonDS_android_vulkan_faithful_obj_scanline_comp_spv_len);
+    shaderHash = a1Fnv1a64(shaderHash, melonDS_android_vulkan_faithful_font_comp_spv,
+                           melonDS_android_vulkan_faithful_font_comp_spv_len);
     shaderHash = a1Fnv1a64(shaderHash, melonDS_android_vulkan_renderer3d_native_projection_comp_spv,
                            melonDS_android_vulkan_renderer3d_native_projection_comp_spv_len);
     char cacheFileName[256]{};
@@ -3884,7 +3904,7 @@ void VulkanOutput::destroyFaithfulPipelineCache()
 bool VulkanOutput::ensureFaithfulPipeline()
 {
 
-    constexpr VkDeviceSize kRegsBytes = (2u * (2u * 192u * 32u) + 16u) * 4u;
+    constexpr VkDeviceSize kRegsBytes = kFaithfulRegsBytes;
     constexpr VkDeviceSize kSalidaBytes = 256u * 384u * 4u;
     if (faithfulPipelineReady)
         return true;
@@ -3896,7 +3916,9 @@ bool VulkanOutput::ensureFaithfulPipeline()
     const bool a1Traza = areRendererDebugToolsEnabled();
     const u64 a1InicioNs = a1Traza ? PerfNowNs() : 0u;
     u64 a1PasoNs = a1InicioNs;
+    std::string lastStep = "start";
     const auto a1Marca = [&](const char* paso) {
+        lastStep = paso;
         if (!a1Traza)
             return;
         const u64 ahora = PerfNowNs();
@@ -3913,8 +3935,12 @@ bool VulkanOutput::ensureFaithfulPipeline()
     a1Marca("atlas");
     bool committed = false;
     const auto rollbackFn = [&](void*) {
-        if (!committed)
-            destroyFaithfulDebugLocked();
+        if (committed)
+            return;
+        melonDS::Platform::Log(
+            melonDS::Platform::LogLevel::Error,
+            "VulkanOutput: faithful pipeline failed after step %s", lastStep.c_str());
+        destroyFaithfulDebugLocked();
     };
     const std::unique_ptr<void, decltype(rollbackFn)> rollback(
         reinterpret_cast<void*>(1), rollbackFn);
@@ -4229,6 +4255,32 @@ bool VulkanOutput::ensureFaithfulPipeline()
         return false;
     a1Marca("pipeObj");
 
+    VkShaderModuleCreateInfo fontShaderModuleInfo{};
+    fontShaderModuleInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    fontShaderModuleInfo.codeSize =
+        melonDS_android_vulkan_faithful_font_comp_spv_len;
+    fontShaderModuleInfo.pCode = reinterpret_cast<const uint32_t*>(
+        melonDS_android_vulkan_faithful_font_comp_spv);
+    VkShaderModule fontShaderModule = VK_NULL_HANDLE;
+    if (vkCreateShaderModule(device, &fontShaderModuleInfo, nullptr,
+                             &fontShaderModule) != VK_SUCCESS)
+        return false;
+    VkComputePipelineCreateInfo fontPipelineInfo{};
+    fontPipelineInfo.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+    fontPipelineInfo.stage.sType =
+        VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    fontPipelineInfo.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+    fontPipelineInfo.stage.module = fontShaderModule;
+    fontPipelineInfo.stage.pName = "main";
+    fontPipelineInfo.layout = faithfulPipeLayout;
+    const VkResult fontPipelineResult = vkCreateComputePipelines(
+        device, faithfulPipelineCache, 1u, &fontPipelineInfo, nullptr,
+        &faithfulFontPipeline);
+    vkDestroyShaderModule(device, fontShaderModule, nullptr);
+    if (fontPipelineResult != VK_SUCCESS)
+        return false;
+    a1Marca("pipeFont");
+
     if (faithfulSampler == VK_NULL_HANDLE)
     {
         VkSamplerCreateInfo si{};
@@ -4348,7 +4400,7 @@ bool VulkanOutput::ensureFaithfulPipeline()
     {
         VkBufferCreateInfo bi{};
         bi.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-        bi.size = 2u * 192u * 256u * 2u * 4u;
+        bi.size = kFaithfulB1Bytes;
         bi.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
         bi.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
         if (vkCreateBuffer(device, &bi, nullptr, &faithfulB1Buffer) != VK_SUCCESS) return false;
@@ -4362,7 +4414,7 @@ bool VulkanOutput::ensureFaithfulPipeline()
             || vkBindBufferMemory(device, faithfulB1Buffer, faithfulB1Memory, 0) != VK_SUCCESS)
             return false;
     }
-    constexpr VkDeviceSize kRegsBytes2 = (2u * (2u * 192u * 32u) + 16u) * 4u;
+    constexpr VkDeviceSize kRegsBytes2 = kFaithfulRegsBytes;
     for (u32 j = 0; j < kFielRanuras; j++)
     {
         VkDescriptorImageInfo di{VK_NULL_HANDLE, faithfulOutView, VK_IMAGE_LAYOUT_GENERAL};
@@ -6696,6 +6748,21 @@ bool VulkanOutput::dispatchFaithfulCompositor(Frame* frame, FrameResource& resou
             VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
             VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
             0u, 0u, nullptr, 2u, compactReady, 0u, nullptr);
+
+        if (faithfulFontActive[faithfulRing] && escala <= kFaithfulFontMaxScale)
+        {
+            const u32 fontConstants[3] = {0u, escala, 0u};
+            vkCmdBindPipeline(resource.commandBuffer,
+                              VK_PIPELINE_BIND_POINT_COMPUTE,
+                              faithfulFontPipeline);
+            vkCmdPushConstants(resource.commandBuffer, faithfulPipeLayout,
+                               VK_SHADER_STAGE_COMPUTE_BIT, 0, 12, fontConstants);
+            vkCmdDispatch(resource.commandBuffer, 256u / 64u, 384u, 1u);
+            vkCmdPipelineBarrier(resource.commandBuffer,
+                VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+                VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+                0u, 0u, nullptr, 1u, &compactReady[0], 0u, nullptr);
+        }
     }
     writeFaithfulTimestamp(5u, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT);
     static const bool trazaCapId = std::getenv("MELON_SONDA_CAPID") != nullptr;
@@ -7034,7 +7101,7 @@ std::vector<u32> VulkanOutput::captureFaithfulDiagnosticPayload(u64 expectedFram
 bool VulkanOutput::composeFaithfulDebug(melonDS::GPU& gpu, u32* out)
 {
     constexpr u32 kAncho = 256, kAlto = 384;
-    constexpr VkDeviceSize kRegsBytes = (2u * (2u * 192u * 32u) + 16u) * 4u;
+    constexpr VkDeviceSize kRegsBytes = kFaithfulRegsBytes;
     constexpr VkDeviceSize kSalidaBytes = kAncho * kAlto * 4u;
     if (device == VK_NULL_HANDLE || out == nullptr) return false;
     std::scoped_lock lifetimeLock(faithfulLifetimeLock);

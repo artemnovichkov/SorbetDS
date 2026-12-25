@@ -1,4 +1,5 @@
 #version 450
+#extension GL_GOOGLE_include_directive : require
 
 layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
 
@@ -441,22 +442,28 @@ uint leerU16(uint off)   { return leerByte(off) | (leerByte(off + 1u) << 8u); }
 
 uint reg(uint eng, uint linea, uint w) { return regs[gRegBase + (eng * 192u + linea) * 32u + w]; }
 
+#include "VulkanFaithfulFont.glsl"
+
 // Smooth font, see GPU2D_SmoothFont. Layer: 0-3 background, 4 sprites.
-// Returns 0 if the pixel is no letter, 3 if it is, 1 and 2 for its soft edge.
-uint fontLevel(uint engine, uint layer, uint palette, uint color)
+// Returns 0 if the pixel is no letter. Bits 0-1: 3 if it is, 1 and 2 for its
+// soft edge. Bits 2-3: style.
+uint fontLevel(uint engine, uint layer, uint palette, uint color, uint rgb, uint tile)
 {
-    const uint parameters = 2u * 192u * 32u + 11u;
-    if (regs[parameters] == 0u)
-        return 0u;
     uint place = palette | (layer << 4u) | (engine << 7u);
-    for (uint i = 1u; i < 10u; i++)
+    if ((regs[kFontParameters + 2u + (place >> 5u)] & (1u << (place & 31u))) == 0u)
+        return 0u;
+    for (uint i = 0u; i < 28u; i++)
     {
-        // two in a word, the first one is next to the flags
-        uint rule = regs[parameters + (i >> 1u)] >> ((i & 1u) * 16u);
-        uint firstColor = rule & 0xFu;
-        if (firstColor != 0u && ((rule >> 8u) & 0xFFu) == place
-            && color >= firstColor && color <= ((rule >> 4u) & 0xFu))
-            return (regs[parameters] & 16u) != 0u ? min(color - firstColor + 1u, 3u) : 3u;
+        uint match = regs[kFontParameters + 10u + i * 2u];
+        if (match == 0u)
+            break;
+        if (((match >> 8u) & 0xFFu) != place
+            || color < (match & 0xFu) || color > ((match >> 4u) & 0xFu))
+            continue;
+        uint condition = regs[kFontParameters + 11u + i * 2u];
+        if (((condition & 0x8000u) == 0u || ((condition ^ rgb) & 0x7FFFu) == 0u)
+            && tile >= (condition >> 16u))
+            return ((match >> 18u) & 3u) | ((match >> 14u) & 0xCu);
     }
     return 0u;
 }
@@ -875,8 +882,9 @@ uint evaluarObjPixel(uint eng, uint linea, uint x)
                 uint b8 = leerByte(atlasOBJ + (dir & maskOBJ));
                 uint idx = ((dx & 1u) != 0u) ? (b8 >> 4u) : (b8 & 0xFu);
                 if (idx == 0u) continue;
-                objColor = c555a666(leerU16(palOBJ + ((a2 >> 12u) * 16u + idx) * 2u));
-                objFont = fontLevel(eng, 4u, (a2 >> 12u) & 0xFu, idx);
+                uint rgb = leerU16(palOBJ + ((a2 >> 12u) * 16u + idx) * 2u);
+                objColor = c555a666(rgb);
+                objFont = fontLevel(eng, 4u, (a2 >> 12u) & 0xFu, idx, rgb, a2 & 0x3FFu);
             }
             objPrio = prio; objHay = true;
             objSemi = (modoObj == 1u); objBitmap = false;
@@ -889,9 +897,10 @@ uint evaluarObjPixel(uint eng, uint linea, uint x)
     if (objHay) paquete |= (1u << 20u);
     if (objSemi) paquete |= (1u << 21u);
     if (objBitmap) paquete |= (1u << 22u);
-    paquete |= (objAlpha & 0x1Fu) << 23u;
+    // letters are never bitmaps, their style takes the place of the alpha
+    paquete |= (objFont != 0u ? objFont >> 2u : objAlpha & 0x1Fu) << 23u;
     if (objVentana) paquete |= (1u << 28u);
-    paquete |= objFont << 30u;
+    paquete |= (objFont & 3u) << 30u;
     return paquete;
 }
 
@@ -1366,8 +1375,7 @@ const uint kB1Needs3d = (1u << 18u) | kB1Blend2dOver3d;
 const uint kB1Precomposed3d = 1u << 23u;
 const uint kB1Captured3dBackground = 1u << 24u;
 // smooth font
-const uint kB1FontShift = 25u;
-const uint kB1FontLevel = 3u << kB1FontShift;
+
 
 ivec3 composePrecomposed3d(uint operand, ivec3 color3d, uint alpha3d)
 {
@@ -1596,197 +1604,62 @@ ivec3 resolveFinalSubpixel(
     return ivec3(a8(colorF.r), a8(colorF.g), a8(colorF.b));
 }
 
-// Smooth font: letters around the current native pixel, filled by loadFont.
+// Smooth font: what VulkanFaithfulFontShader.comp has found around the pixel.
 bool fontNear = false;
-bool fontBold = false;
-uint fontLevels[25];
-FinalCellState fontLetter;
-FinalCellState fontBehind;
-vec2 fontPixelSize;
+uint fontStyle = 0u;
+uint fontCellBase;
+vec3 fontLetter;
+vec3 fontOutside;
 
-uint fontAt(int x, int y)
+vec3 fontColor(FinalCellState state, uint index, uint outputScale)
 {
-    return fontLevels[(y + 2) * 5 + x + 2];
+    state.w0 = fielB1[index];
+    state.w1 = fielB1[index + 1u];
+    return vec3(resolveFinalSubpixel(state, outputScale, 0u, 0u,
+        state.nativeX * outputScale, state.line * outputScale));
 }
 
-void loadFont(FinalCellState state, uint engine, uint screen)
+// The state becomes what is behind the letters.
+void loadFont(inout FinalCellState state, uint screen, uint outputScale)
 {
-    uint flags = regs[2u * 192u * 32u + 11u];
-    if (flags == 0u)
+    if (regs[kFontParameters] == 0u || outputScale > kFontMaxScale)
         return;
-    fontBold = (flags & 8u) != 0u;
-
-    ivec2 position = ivec2(int(state.nativeX), int(state.line));
-    uint any = 0u;
-    uint all = kB1FontLevel;
-    for (int y = -1; y <= 1; y++)
-    {
-        for (int x = -1; x <= 1; x++)
-        {
-            ivec2 p = position + ivec2(x, y);
-            if (p.x >= 0 && p.x < 256 && p.y >= 0 && p.y < 192)
-            {
-                uint word = fielB1[((engine * 192u + uint(p.y)) * 256u + uint(p.x)) * 2u];
-                any |= word;
-                all &= word;
-            }
-        }
-    }
-    // Thin letters have no solid areas, that is something else.
-    if ((any & kB1FontLevel) == 0u || (!fontBold && all != 0u))
+    fontCellBase = fontCellIndex(screen, state.nativeX, state.line, outputScale);
+    uint header = fielB1[fontCellBase];
+    if ((header & kFontCellFound) == 0u)
         return;
-
-    // The closest full letter pixel has the color of the letter, the closest
-    // other pixel is what the letter covers.
-    int letterDistance = 100, behindDistance = 100;
-    uint letterLevel = 0u;
-    ivec2 letter = position, behind = position;
-    for (int y = -2; y <= 2; y++)
+    fontNear = (header & kFontCellNear) != 0u;
+    fontStyle = (header >> 20u) & 3u;
+    if (fontNear)
     {
-        for (int x = -2; x <= 2; x++)
-        {
-            ivec2 p = position + ivec2(x, y);
-            bool inside = p.x >= 0 && p.x < 256 && p.y >= 0 && p.y < 192;
-            uint level = !inside ? 0u
-                : (fielB1[((engine * 192u + uint(p.y)) * 256u + uint(p.x)) * 2u]
-                    & kB1FontLevel) >> kB1FontShift;
-            fontLevels[(y + 2) * 5 + x + 2] = level;
-            int distance = x * x + y * y;
-            if (level > letterLevel
-                || (level == letterLevel && level != 0u && distance < letterDistance))
-            {
-                letterLevel = level;
-                letterDistance = distance;
-                letter = p;
-            }
-            if (inside && level == 0u && distance < behindDistance)
-            {
-                behindDistance = distance;
-                behind = p;
-            }
-        }
+        // these two have the same color in the whole pixel
+        fontLetter = fontColor(state, header & 0xFFFFFu, outputScale);
+        if (fontStyle == kFontOutlined)
+            fontOutside = fontColor(state, fielB1[fontCellBase + 2u], outputScale);
     }
-    if (behindDistance == 100)
-        return;
-
-    fontNear = true;
-    fontLetter = state;
-    fontBehind = state;
-    uint index = ((engine * 192u + uint(letter.y)) * 256u + uint(letter.x)) * 2u;
-    fontLetter.w0 = fielB1[index];
-    fontLetter.w1 = fielB1[index + 1u];
-    index = ((engine * 192u + uint(behind.y)) * 256u + uint(behind.x)) * 2u;
-    fontBehind.w0 = fielB1[index];
-    fontBehind.w1 = fielB1[index + 1u];
-
-    // lines get the same width in both directions on a stretched screen
-    float ratio = (flags & (2u << screen)) != 0u ? 0.75 : 1.0;
-    fontPixelSize = vec2(inversesqrt(ratio), sqrt(ratio));
-}
-
-float segmentDistance(vec2 p, vec2 a, vec2 b)
-{
-    vec2 d = b - a;
-    float lengthSquared = dot(d, d);
-    float t = lengthSquared > 0.0 ? clamp(dot(p - a, d) / lengthSquared, 0.0, 1.0) : 0.0;
-    return length(p - a - t * d);
-}
-
-// Letters of thin lines: a round pen goes from pixel to pixel and cuts the corners.
-float fontPen(vec2 p, float scale)
-{
-    float nearest = 9.0;
-    for (int y = -1; y <= 1; y++)
-    {
-        for (int x = -1; x <= 1; x++)
-        {
-            if (fontAt(x, y) == 0u)
-                continue;
-            vec2 q = (p - vec2(float(x), float(y))) * fontPixelSize;
-            vec2 ends[8];
-            int count = 0;
-            for (int j = -1; j <= 1; j++)
-            {
-                for (int i = -1; i <= 1; i++)
-                {
-                    // farther than the 5x5 pixels: too far to matter
-                    if ((i == 0 && j == 0) || abs(x + i) > 2 || abs(y + j) > 2
-                        || fontAt(x + i, y + j) == 0u)
-                        continue;
-                    if (i != 0 && j != 0
-                        && (fontAt(x + i, y) != 0u || fontAt(x, y + j) != 0u))
-                        continue;
-                    ends[count++] = vec2(float(i), float(j)) * 0.5 * fontPixelSize;
-                }
-            }
-            if (count == 0)
-                nearest = min(nearest, length(q));
-            else if (count == 2)
-            {
-                vec2 from = ends[0];
-                for (int step = 1; step <= 5; step++)
-                {
-                    float t = float(step) / 5.0;
-                    vec2 to = (1.0 - t) * (1.0 - t) * ends[0] + t * t * ends[1];
-                    nearest = min(nearest, segmentDistance(q, from, to));
-                    from = to;
-                }
-            }
-            else
-            {
-                for (int i = 0; i < count; i++)
-                    nearest = min(nearest, segmentDistance(q, vec2(0.0), ends[i]));
-            }
-        }
-    }
-    return clamp((0.5 - nearest) * scale + 0.5, 0.0, 1.0);
-}
-
-vec4 fontWeights(float t)
-{
-    float t2 = t * t, t3 = t2 * t;
-    vec4 smoothWeights = vec4(1.0 - 3.0 * t + 3.0 * t2 - t3, 3.0 * t3 - 6.0 * t2 + 4.0,
-        -3.0 * t3 + 3.0 * t2 + 3.0 * t + 1.0, t3) / 6.0;
-    vec4 sharpWeights = vec4(-t + 2.0 * t2 - t3, 2.0 - 5.0 * t2 + 3.0 * t3,
-        t + 4.0 * t2 - 3.0 * t3, t3 - t2) / 2.0;
-    return mix(sharpWeights, smoothWeights, 0.6);
-}
-
-// Bold letters: the outline is where the interpolated pixels cross a threshold.
-float fontOutline(vec2 p, float scale)
-{
-    ivec2 base = ivec2(floor(p));
-    vec4 weightsX = fontWeights(p.x - float(base.x));
-    vec4 weightsY = fontWeights(p.y - float(base.y));
-    float value = 0.0;
-    for (int y = 0; y < 4; y++)
-    {
-        for (int x = 0; x < 4; x++)
-            value += weightsX[x] * weightsY[y] * float(fontAt(base.x + x - 1, base.y + y - 1));
-    }
-    return clamp((value / 3.0 - 0.42) * scale * 0.9 + 0.5, 0.0, 1.0);
+    uint behind = fielB1[fontCellBase + 1u];
+    state.w0 = fielB1[behind];
+    state.w1 = fielB1[behind + 1u];
 }
 
 void storeFinalSubpixel(
     FinalCellState state, uint outputScale, uint subX, uint subY,
     uint outputX, uint outputY)
 {
-    vec3 color;
+    vec3 color = vec3(resolveFinalSubpixel(
+        state, outputScale, subX, subY, outputX, outputY));
     if (fontNear)
     {
-        float scale = float(outputScale);
-        vec2 p = (vec2(float(subX), float(subY)) + 0.5) / scale - 0.5;
-        float coverage = fontBold
-            ? fontOutline(p, scale) : fontPen(p, scale);
-        vec3 behind = vec3(resolveFinalSubpixel(
-            fontBehind, outputScale, subX, subY, outputX, outputY));
-        vec3 letter = vec3(resolveFinalSubpixel(
-            fontLetter, outputScale, subX, subY, outputX, outputY));
-        color = mix(behind, letter, coverage);
+        float scale = float(outputScale) * 2.0;
+        uint i = subY * outputScale + subX;
+        float shape = float((fielB1[fontCellBase + kFontCellHeader + i / 4u]
+            >> ((i & 3u) * 8u)) & 0xFFu) / 255.0;
+        if (fontStyle == kFontOutlined)
+            color = mix(color, fontOutside, clamp((0.75 - shape) * scale + 0.5, 0.0, 1.0));
+        if (fontStyle == kFontPen || fontStyle == kFontOutlined)
+            shape = clamp((0.25 - shape) * scale + 0.5, 0.0, 1.0);
+        color = mix(color, fontLetter, shape);
     }
-    else
-        color = vec3(resolveFinalSubpixel(
-            state, outputScale, subX, subY, outputX, outputY));
     imageStore(outImage, ivec2(int(outputX), int(outputY)), vec4(color.bgr / 255.0, 1.0));
 }
 
@@ -1847,7 +1720,7 @@ void runFinalNativeCell()
     uint engine = (descriptor >> 30u) & 1u;
     FinalCellState state = loadFinalCellState(
         nativeX, line, engine, descriptor);
-    loadFont(state, engine, physicalScreen);
+    loadFont(state, physicalScreen, outputScale);
     uint outputXBase = nativeX * outputScale;
 #define STORE_FINAL_SUBPIXEL(DX, DY) \
     if (subXBegin + DX < subXEnd && subYBegin + DY < subYEnd) \
@@ -3001,7 +2874,8 @@ void main()
                 colorOff = palBase + (((tile & 0xF000u) >> 8) + indice) * 2u;
                 if (outputMode() == 3u && clave < fontKey)
                 {
-                    uint level = fontLevel(eng, bg, tile >> 12u, indice);
+                    uint level = fontLevel(eng, bg, tile >> 12u, indice,
+                        leerU16(colorOff), 0x3FFu);
                     if (level != 0u)
                     {
                         fontKey = clave;
@@ -3070,7 +2944,8 @@ void main()
             topCrudoB1 = color;
 
             if (capaTop == 4u)
-                fontTop = paqueteObj >> 30u;
+                fontTop = (paqueteObj >> 30u) != 0u
+                    ? (paqueteObj >> 30u) | ((paqueteObj >> 21u) & 0xCu) : 0u;
             else if (mejorClave != fontKey)
                 fontTop = 0u;
             fielB1Flags |= fontTop << kB1FontShift;

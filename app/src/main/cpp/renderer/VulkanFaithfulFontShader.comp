@@ -1,0 +1,319 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Smooth font: looks for letters around every native pixel and writes a cell for
+// it, the final pass of VulkanFaithfulShader.comp only reads them.
+// It is a module of its own for a reason: with this code, VulkanFaithfulShader.comp
+// draws nothing on Adreno, without an error. Nearly all variants bigger than 334 KB
+// of SPIR-V did that, whatever was in them. In the final pass it was also slow:
+// 27 ms instead of 6 for a frame with a keyboard.
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, binding = 1) readonly buffer RegsBuffer {
+    uint regs[];
+};
+
+layout(std430, binding = 5) readonly buffer ObjLineaBuf {
+    uint objLinea[];
+};
+
+layout(std430, binding = 6) buffer FielB1Buf {
+    uint fielB1[];
+};
+
+layout(push_constant) uniform Constants {
+    uint mode;
+    uint outputScale;
+    uint unused;
+} pc;
+
+#include "VulkanFaithfulFont.glsl"
+
+bool fontNear = false;
+uint fontStyle = 0u;
+// 7x7 pixels, 8 bits for each row: bits 0 and 1 of the level
+uvec2 fontLow;
+uvec2 fontHigh;
+vec2 fontPixelSize;
+// From the current native pixel to the one in the middle.
+vec2 fontOffset;
+vec2 fontStep;
+
+uint fontAt(int x, int y)
+{
+    uint bit = uint((y + 3) * 8 + x + 3);
+    uint low = bit < 32u ? fontLow.x : fontLow.y;
+    uint high = bit < 32u ? fontHigh.x : fontHigh.y;
+    return ((low >> (bit & 31u)) & 1u) | (((high >> (bit & 31u)) & 1u) << 1u);
+}
+
+bool fontInside(ivec2 p)
+{
+    return p.x >= 0 && p.x < 256 && p.y >= 0 && p.y < 192;
+}
+
+// Bits 0-1: level, 2-3: style.
+uint fontCell(uint engine, ivec2 p)
+{
+    return (fielB1[fontIndex(engine, p)] >> kB1FontShift) & 15u;
+}
+
+// Looks for letters around the pixel and writes the header of its cell.
+void findFont(ivec2 position, uint engine, uint screen, uint cellBase)
+{
+    uint flags = regs[kFontParameters];
+    fielB1[cellBase] = 0u;
+
+    float ratio = (flags & (2u << screen)) != 0u ? 0.75 : 1.0;
+    // Text on a model gets smaller around the middle of the screen, so this
+    // pixel shows another one.
+    fontStep = 256.0 / (vec2(ratio, 1.0) * float(regs[kFontParameters + 1u]));
+    fontOffset = (vec2(position) - vec2(127.5, 95.5)) * fontStep + vec2(127.5, 95.5);
+    ivec2 source = ivec2(round(fontOffset));
+    fontOffset -= vec2(source);
+
+    // The closest full letter pixel has the color of the letter and its style.
+    // The first pass looks for text on a model, the second one for all other.
+    bool onModel = (flags & kFontHasModel) != 0u;
+    ivec2 letter = source;
+    int nearest = 100;
+    uint level = 0u;
+    bool solid = true;
+    for (uint pass = onModel ? 0u : 1u; pass < 2u; pass++)
+    {
+        if (pass == 1u)
+        {
+            onModel = false;
+            source = position;
+            fontStep = vec2(1.0);
+            fontOffset = vec2(0.0);
+        }
+        for (int i = 0; i < 49; i++)
+        {
+            ivec2 offset = ivec2(i % 7, i / 7) - 3;
+            ivec2 p = source + offset;
+            uint cell = fontInside(p) ? fontCell(engine, p) : 0u;
+            int distance = offset.x * offset.x + offset.y * offset.y;
+            if (distance <= 2 && cell == 0u)
+                solid = false;
+            if (cell == 0u || (distance > 8 && !onModel)
+                || (cell >> 2u == kFontOnModel) != onModel
+                || cell == ((kFontOutlined << 2u) | 2u))
+                continue;
+            if ((cell & 3u) > level || ((cell & 3u) == level && distance < nearest))
+            {
+                level = cell & 3u;
+                nearest = distance;
+                letter = p;
+                fontStyle = cell >> 2u;
+            }
+        }
+        if (level != 0u || (onModel && fontCell(engine, position) >> 2u == kFontOnModel))
+            break;
+    }
+    // Thin letters have no solid areas, that is something else.
+    if ((level == 0u && !onModel) || (fontStyle == kFontPen && solid))
+        return;
+
+    // The closest other pixel is what the letter covers.
+    ivec2 behind = position, outside = letter;
+    int nearestLetter = nearest;
+    int nearestBehind = 100;
+    nearest = 100;
+    fontLow = uvec2(0u);
+    fontHigh = uvec2(0u);
+    for (int i = 0; i < 49; i++)
+    {
+        ivec2 offset = ivec2(i % 7, i / 7) - 3;
+        int distance = offset.x * offset.x + offset.y * offset.y;
+        ivec2 p = position + offset;
+        if (fontInside(p))
+        {
+            uint cell = fontCell(engine, p);
+            if (cell == 0u && distance < nearestBehind)
+            {
+                nearestBehind = distance;
+                behind = p;
+            }
+            if (cell == ((kFontOutlined << 2u) | 2u) && distance < nearest)
+            {
+                nearest = distance;
+                outside = p;
+            }
+        }
+        p = source + offset;
+        uint cell = fontInside(p) ? fontCell(engine, p) : 0u;
+        if (cell >> 2u == fontStyle)
+        {
+            uint shift = uint(i / 7 * 8 + i % 7);
+            uvec2 bit = shift < 32u
+                ? uvec2(1u << shift, 0u) : uvec2(0u, 1u << (shift - 32u));
+            fontLow |= bit * (cell & 1u);
+            fontHigh |= bit * ((cell >> 1u) & 1u);
+        }
+    }
+    if (nearestBehind == 100)
+        return;
+
+    // A pen draws no further than the next pixel.
+    fontNear = level != 0u && (fontStyle != kFontPen || nearestLetter <= 2);
+    if (!fontNear && behind == position)
+        return;
+    fielB1[cellBase] = fontIndex(engine, letter) | (fontStyle << 20u)
+        | kFontCellFound | (fontNear ? kFontCellNear : 0u);
+    fielB1[cellBase + 1u] = fontIndex(engine, behind);
+    fielB1[cellBase + 2u] = fontIndex(engine, outside);
+
+    // lines get the same width in both directions on a stretched screen
+    fontPixelSize = vec2(inversesqrt(ratio), sqrt(ratio));
+}
+
+// Distances of four points from a line.
+vec4 segmentDistance(vec4 x, vec4 y, vec2 a, vec2 b)
+{
+    vec2 d = b - a;
+    vec4 dx = x - a.x;
+    vec4 dy = y - a.y;
+    float lengthSquared = dot(d, d);
+    vec4 t = lengthSquared > 0.0
+        ? clamp((dx * d.x + dy * d.y) / lengthSquared, 0.0, 1.0) : vec4(0.0);
+    dx -= t * d.x;
+    vec4 rest = dy - t * d.y;
+    return sqrt(dx * dx + rest * rest);
+}
+
+uint fontRow(uvec2 mask, uint y)
+{
+    return ((y < 4u ? mask.x : mask.y) >> ((y & 3u) * 8u)) & 0xFFu;
+}
+
+// Middle of the line to a neighbor: bits 0-8 are 3x3 pixels.
+vec2 fontHalfway(int neighbor)
+{
+    return (vec2(float(neighbor % 3), float(neighbor / 3)) - 1.0) * 0.5 * fontPixelSize;
+}
+
+// Letters of thin lines: a round pen goes from pixel to pixel and cuts the corners.
+// Returns the distances of four points from its way.
+vec4 fontPen(vec4 px, vec4 py)
+{
+    vec4 nearest = vec4(9.0);
+    uvec2 mask = fontStyle == kFontOutlined ? fontLow & fontHigh : fontLow | fontHigh;
+    // 5x5 pixels, or 3x3 as a letter without an edge goes no further
+    uint todo = 0u;
+    for (uint y = 0u; y < 5u; y++)
+        todo |= ((fontRow(mask, y + 1u) >> 1u) & 31u) << (y * 5u);
+    if (fontStyle != kFontOutlined)
+        todo &= 0x739C0u;
+    while (todo != 0u)
+    {
+        uint pixel = uint(findLSB(todo));
+        todo &= todo - 1u;
+        uint x = pixel % 5u, y = pixel / 5u;
+        uint around = ((fontRow(mask, y) >> x) & 7u)
+            | (((fontRow(mask, y + 1u) >> x) & 5u) << 3u)
+            | (((fontRow(mask, y + 2u) >> x) & 7u) << 6u);
+        // no diagonal where the line goes around the corner
+        uint sides = around & 0xAAu;
+        uint covered = ((sides & 0x02u) != 0u ? 0x005u : 0u)
+            | ((sides & 0x08u) != 0u ? 0x041u : 0u)
+            | ((sides & 0x20u) != 0u ? 0x104u : 0u)
+            | ((sides & 0x80u) != 0u ? 0x140u : 0u);
+        // a sign with holes, not a line: a diagonal would close the hole
+        uint lines = bitCount(around) > 4 ? sides : around & ~covered;
+
+        vec4 qx = (px - float(x) + 2.0) * fontPixelSize.x;
+        vec4 qy = (py - float(y) + 2.0) * fontPixelSize.y;
+        if (bitCount(lines) == 2 && bitCount(around) <= 4)
+        {
+            vec2 first = fontHalfway(findLSB(lines));
+            vec2 last = fontHalfway(findMSB(lines));
+            vec2 from = first;
+            for (int step = 1; step <= 5; step++)
+            {
+                float t = float(step) / 5.0;
+                vec2 to = (1.0 - t) * (1.0 - t) * first + t * t * last;
+                nearest = min(nearest, segmentDistance(qx, qy, from, to));
+                from = to;
+            }
+            continue;
+        }
+        nearest = min(nearest, sqrt(qx * qx + qy * qy));
+        while (lines != 0u)
+        {
+            nearest = min(nearest,
+                segmentDistance(qx, qy, vec2(0.0), fontHalfway(findLSB(lines))));
+            lines &= lines - 1u;
+        }
+    }
+    return nearest;
+}
+
+vec4 fontWeights(float t)
+{
+    float t2 = t * t, t3 = t2 * t;
+    vec4 smoothWeights = vec4(1.0 - 3.0 * t + 3.0 * t2 - t3, 3.0 * t3 - 6.0 * t2 + 4.0,
+        -3.0 * t3 + 3.0 * t2 + 3.0 * t + 1.0, t3) / 6.0;
+    vec4 sharpWeights = vec4(-t + 2.0 * t2 - t3, 2.0 - 5.0 * t2 + 3.0 * t3,
+        t + 4.0 * t2 - 3.0 * t3, t3 - t2) / 2.0;
+    return mix(sharpWeights, smoothWeights, 0.6);
+}
+
+// Bold letters: the outline is where the interpolated pixels cross a threshold.
+float fontOutline(vec2 p, float scale)
+{
+    ivec2 base = ivec2(floor(p));
+    vec4 weightsX = fontWeights(p.x - float(base.x));
+    vec4 weightsY = fontWeights(p.y - float(base.y));
+    float value = 0.0;
+    for (int y = 0; y < 4; y++)
+    {
+        value += weightsY[y] * dot(weightsX, vec4(uvec4(
+            fontAt(base.x - 1, base.y + y - 1), fontAt(base.x, base.y + y - 1),
+            fontAt(base.x + 1, base.y + y - 1), fontAt(base.x + 2, base.y + y - 1))));
+    }
+    return clamp((value / 3.0 - 0.42) * scale * 0.9 + 0.5, 0.0, 1.0);
+}
+
+// A native pixel per invocation, the lower screen follows the upper one.
+void main()
+{
+    uint outputScale = max(pc.outputScale, 1u);
+    uvec2 cell = gl_GlobalInvocationID.xy;
+    if (cell.x >= 256u || cell.y >= 384u || outputScale > kFontMaxScale)
+        return;
+    uint screen = cell.y / 192u;
+    uint line = cell.y % 192u;
+    uint engine = (objLinea[cell.y] >> 30u) & 1u;
+    uint cellBase = fontCellIndex(screen, cell.x, line, outputScale);
+    findFont(ivec2(int(cell.x), int(line)), engine, screen, cellBase);
+    if (!fontNear)
+        return;
+
+    float scale = float(outputScale);
+    if (fontStyle == kFontPen || fontStyle == kFontOutlined)
+    {
+        for (uint i = 0u; i < outputScale * outputScale; i += 4u)
+        {
+            uvec4 points = i + uvec4(0u, 1u, 2u, 3u);
+            vec4 px = ((vec4(points % outputScale) + 0.5) / scale - 0.5)
+                * fontStep.x + fontOffset.x;
+            vec4 py = ((vec4(points / outputScale) + 0.5) / scale - 0.5)
+                * fontStep.y + fontOffset.y;
+            fielB1[cellBase + kFontCellHeader + i / 4u] =
+                packUnorm4x8(fontPen(px, py) * 0.5);
+        }
+        return;
+    }
+    uint row = 0u;
+    for (uint i = 0u; i < outputScale * outputScale; i++)
+    {
+        vec2 p = ((vec2(float(i % outputScale), float(i / outputScale)) + 0.5) / scale - 0.5)
+            * fontStep + fontOffset;
+        float shape = fontOutline(p, scale / fontStep.x);
+        row = (row >> 8u) | (uint(shape * 255.0 + 0.5) << 24u);
+        if ((i & 3u) == 3u || i + 1u == outputScale * outputScale)
+            fielB1[cellBase + kFontCellHeader + i / 4u] = row >> ((3u - (i & 3u)) * 8u);
+    }
+}

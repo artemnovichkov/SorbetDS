@@ -970,6 +970,7 @@ private:
     VkBuffer faithfulRegsBuffer[kFielRanuras] = {};
     VkDeviceMemory faithfulRegsMemory[kFielRanuras] = {};
     void* faithfulRegsMapped[kFielRanuras] = {};
+    bool faithfulFontActive[kFielRanuras] = {};
 
     VkBuffer faithfulCausalBuffer[kFielRanuras] = {};
     VkDeviceMemory faithfulCausalMemory[kFielRanuras] = {};
@@ -1137,6 +1138,7 @@ private:
     VkPipeline faithfulPipeline = VK_NULL_HANDLE;
 
     VkPipeline faithfulObjScanlinePipeline = VK_NULL_HANDLE;
+    VkPipeline faithfulFontPipeline = VK_NULL_HANDLE;
 
     VkPipeline faithfulModePipeline[7] {};
 
