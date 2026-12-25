@@ -1,4 +1,4 @@
-# thor-ds
+# SorbetDS
 
 Эксперимент: «ремастер на лету» для DS-игр, как в анонсе reDS. Форк WatermelonDS (GPL-3.0), только под AYN Thor. Телефоны и другие устройства не нужны.
 Отвечай по-русски, кратко.
@@ -6,8 +6,8 @@
 ## База
 
 - Приложение: WatermelonDS `5545a758` (ветка `Develop`, после 0.8.1). Ядро и рендер: сабмодуль `melonDS-android-lib` `5462f4ec`.
-- Наша ветка `thords` в обоих репозиториях. Правки рендера живут в сабмодуле: сначала коммит там, потом указатель сабмодуля в корне.
-- Пуш в `origin` отключён намеренно (`no_push`): это чужие репозитории. Публикация – только если попросит пользователь.
+- Наша ветка `main` в обоих репозиториях. Правки рендера живут в сабмодуле: сначала коммит там, потом указатель сабмодуля в корне.
+- `upstream` – чужие репозитории, пуш туда отключён (`no_push`). `origin` – `artemnovichkov/SorbetDS` и `artemnovichkov/melonDS-android-lib`. Публикация и пуш – только если попросит пользователь.
 - Upstream не подтягивать без спроса.
 
 ## Рендеры
@@ -129,7 +129,9 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 ./gradlew :app:assembleGitHubProdDebug
 ```
 
-- APK: `app/build/outputs/apk/gitHubProd/debug`, ID `me.magnum.melondualds.dev` – ставится рядом с основным.
+- APK: `app/build/outputs/apk/gitHubProd/debug`, ID `com.artemnovichkov.sorbetds.dev`. Другой ID, например чтобы обновить старую установку: `sorbetds.applicationId` в `local.properties` (без `.dev`).
+- Название в приложении – SorbetDS; в коде остались имена `me.magnum.melonds` и `Watermelon*`, чтобы легче сравнивать с upstream. `MultiplayerNearby.OWN_APP` не менять: это протокол.
+- Иконка: `drawable/sorbet_icon.xml` и `sorbet_icon_alt.xml`, картинки для README – `.github/images/readme`.
 - Собирается только `arm64-v8a`. Debug идёт с `RelWithDebInfo` (`-O3`, LTO), годится для замеров.
 - Сборка перегенерирует 3 заголовка `GPU3D_Vulkan_*FastModulate*FragmentData.h` в сабмодуле: другая версия `glslc` (сливает mul+add в fma). С этапа 1 закоммичены заголовки от `glslc` из NDK r30, лишних правок быть не должно.
 
@@ -177,3 +179,5 @@ Phantom Hourglass, ходьба по пляжу, Vulkan 4x: без улучше�
 15 минут подряд (Animal Crossing, ходьба, Vulkan 4x, всё включено, на зарядке): GPU 75% на 401 МГц, 64–68 °C, батарея 35–36 °C, троттлинга нет. Сразу после: 59,6 fps, 6,2 / 12,0 / 12,7 мс. Память 655 → 679 МБ, со 2-й минуты ~0,8 МБ/мин; причина не выяснена.
 
 `frame_timing` на Compute – не больше 2900: перемотка там ~63 fps, до 4200 кадров сцена не доходит и CSV не пишется.
+
+Устройство и личные настройки разработчика – `CLAUDE.local.md`, не в git.
