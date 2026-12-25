@@ -17,6 +17,7 @@ data class EnhancementConfiguration(
     val modelSmoothing: Boolean,
     val frameInterpolation: Boolean,
     val sunShadows: Boolean,
+    val smoothFont: Boolean,
     val cameraZoom: Int,
 )
 

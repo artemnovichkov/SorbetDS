@@ -16,6 +16,7 @@
 
 #include "GPU.h"
 #include "GPU2D_Soft.h"
+#include "GPU2D_SmoothFont.h"
 #include "GPU3D_Vulkan.h"
 #include "NDS.h"
 #include "Platform.h"
@@ -3197,6 +3198,8 @@ void VulkanOutput::uploadFaithfulAtlas(melonDS::GPU& gpu)
                     sr->GetFaithfulPrevLineRegs(1), 192u * 32u * 4u);
         std::memcpy(regs + 2u * 192u * 32u * 4u,
                     sr->GetFaithfulPrevFrameMeta(), 16u * 4u);
+        const auto font = melonDS::SmoothFont::GetParameters(gpu.NDS);
+        std::memcpy(regs + (2u * 192u * 32u + 11u) * 4u, &font, sizeof(font));
 
         std::memcpy(regs + (2u * 192u * 32u + 16u) * 4u,
                     sr->GetFaithfulLineRegs(0), 192u * 32u * 4u);

@@ -87,6 +87,13 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_smooth_font"
+            android:title="@string/video_smooth_font"
+            android:summary="@string/video_smooth_font_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="video_model_smoothing"
             android:title="@string/video_model_smoothing"
             android:summary="@string/video_model_smoothing_summary"

@@ -47,6 +47,26 @@ uint reg(uint eng, uint linea, uint word)
     return regs[gRegBase + (eng * 192u + linea) * 32u + word];
 }
 
+// Smooth font, see GPU2D_SmoothFont. Layer: 0-3 background, 4 sprites.
+// Returns 0 if the pixel is no letter, 3 if it is, 1 and 2 for its soft edge.
+uint fontLevel(uint engine, uint layer, uint palette, uint color)
+{
+    const uint parameters = 2u * 192u * 32u + 11u;
+    if (regs[parameters] == 0u)
+        return 0u;
+    uint place = palette | (layer << 4u) | (engine << 7u);
+    for (uint i = 1u; i < 10u; i++)
+    {
+        // two in a word, the first one is next to the flags
+        uint rule = regs[parameters + (i >> 1u)] >> ((i & 1u) * 16u);
+        uint firstColor = rule & 0xFu;
+        if (firstColor != 0u && ((rule >> 8u) & 0xFFu) == place
+            && color >= firstColor && color <= ((rule >> 4u) & 0xFu))
+            return (regs[parameters] & 16u) != 0u ? min(color - firstColor + 1u, 3u) : 3u;
+    }
+    return 0u;
+}
+
 ivec3 c555a666(uint color)
 {
     return ivec3((color & 0x1Fu) << 1u,
@@ -234,6 +254,7 @@ uint evaluarObjPixel(uint eng, uint linea, uint x, uint dispcnt)
     bool objBitmap = false;
     uint objAlpha = 0u;
     bool objCaptura = false;
+    uint objFont = 0u;
     if ((dispcnt & 0x1000u) != 0u)
     {
         uint atlasOBJ = eng == 0u ? kAtlasAOBJ : kAtlasBOBJ;
@@ -388,6 +409,7 @@ uint evaluarObjPixel(uint eng, uint linea, uint x, uint dispcnt)
                     continue;
                 objColor = c555a666(leerU16(
                     palOBJ + ((a2 >> 12u) * 16u + index) * 2u));
+                objFont = fontLevel(eng, 4u, (a2 >> 12u) & 0xFu, index);
             }
             objPrio = priority;
             objHay = true;
@@ -406,6 +428,7 @@ uint evaluarObjPixel(uint eng, uint linea, uint x, uint dispcnt)
     if (objBitmap) package |= 1u << 22u;
     package |= (objAlpha & 0x1Fu) << 23u;
     if (objVentana) package |= 1u << 28u;
+    package |= objFont << 30u;
     return package;
 }
 
