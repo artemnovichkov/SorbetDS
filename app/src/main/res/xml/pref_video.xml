@@ -108,6 +108,13 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_wall_shading"
+            android:title="@string/video_wall_shading"
+            android:summary="@string/video_wall_shading_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="video_ambient_occlusion"
             android:title="@string/video_ambient_occlusion"
             android:summary="@string/video_ambient_occlusion_summary"

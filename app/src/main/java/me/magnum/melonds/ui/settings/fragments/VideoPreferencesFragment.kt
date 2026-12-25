@@ -537,6 +537,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         findPreference<PreferenceCategory>("video_vulkan_category")?.isVisible = renderer == VideoRenderer.VULKAN
         findPreference<Preference>("video_model_smoothing")?.isVisible = renderer == VideoRenderer.VULKAN
         findPreference<Preference>("video_sun_shadows")?.isVisible = renderer == VideoRenderer.VULKAN
+        findPreference<Preference>("video_wall_shading")?.isVisible = renderer == VideoRenderer.VULKAN
         findPreference<Preference>("video_smooth_font")?.isVisible = renderer == VideoRenderer.VULKAN
         findPreference<Preference>("video_frame_interpolation")?.isVisible = renderer == VideoRenderer.VULKAN
         listOf(

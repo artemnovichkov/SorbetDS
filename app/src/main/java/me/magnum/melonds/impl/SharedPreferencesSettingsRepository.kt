@@ -1334,6 +1334,7 @@ class SharedPreferencesSettingsRepository(
             flag("video_frame_interpolation", false),
             flag("video_sun_shadows", false),
             flag("video_smooth_font", false),
+            flag("video_wall_shading", false),
         )
         return combine(flags) {
             EnhancementConfiguration(
@@ -1348,6 +1349,7 @@ class SharedPreferencesSettingsRepository(
                 frameInterpolation = it[7],
                 sunShadows = it[8],
                 smoothFont = it[9],
+                wallShading = it[10],
                 cameraZoom = 0,
             )
         }.combine(cameraZoom) { configuration, zoom -> configuration.copy(cameraZoom = zoom) }
