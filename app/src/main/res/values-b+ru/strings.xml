@@ -228,6 +228,8 @@
     <string name="video_frame_interpolation_summary">Дорисовывает промежуточные кадры в играх с 30 и 20 кадрами. Управление отстаёт на один кадр. Только Vulkan</string>
     <string name="video_wall_shading">Ровное затенение у стен</string>
     <string name="video_wall_shading_summary">Пол темнеет по расстоянию до стены, без пятен в углах. Только Phantom Hourglass (США), Vulkan</string>
+    <string name="video_solid_models">3D-модели вместо плоских картинок</string>
+    <string name="video_solid_models_summary">Горшки, бочки, камни и кусты становятся объёмными, с гладким контуром. Только Phantom Hourglass (США), Vulkan</string>
     <string name="video_sun_shadows">Тени от солнца</string>
     <string name="video_sun_shadows_summary">Деревья, дома и персонажи отбрасывают тени. Только Animal Crossing: Wild World и Phantom Hourglass (США), Vulkan</string>
     <string name="video_corner_map">Карта в углу</string>

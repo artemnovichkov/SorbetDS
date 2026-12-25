@@ -125,6 +125,13 @@
             android:defaultValue="false" />
 
     <SwitchPreference
+            android:key="video_solid_models"
+            android:title="@string/video_solid_models"
+            android:summary="@string/video_solid_models_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
             android:key="video_ambient_occlusion"
             android:title="@string/video_ambient_occlusion"
             android:summary="@string/video_ambient_occlusion_summary"

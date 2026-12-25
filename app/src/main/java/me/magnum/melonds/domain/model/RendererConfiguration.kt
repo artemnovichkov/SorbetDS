@@ -19,6 +19,7 @@ data class EnhancementConfiguration(
     val sunShadows: Boolean,
     val smoothFont: Boolean,
     val wallShading: Boolean,
+    val solidModels: Boolean,
     val cameraZoom: Int,
     val perspective: Int,
 )
