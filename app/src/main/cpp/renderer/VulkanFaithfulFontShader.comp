@@ -156,6 +156,10 @@ void findFont(ivec2 position, uint engine, uint screen, uint cellBase)
     if (nearestBehind == 100)
         return;
 
+    // The hole of a wide letter: nothing shows through.
+    if (fontStyle == kFontOutlined && solid && nearest != 100)
+        behind = outside;
+
     // A pen draws no further than the next pixel.
     fontNear = level != 0u && (fontStyle != kFontPen || nearestLetter <= 2);
     if (!fontNear && behind == position)
@@ -194,12 +198,22 @@ vec2 fontHalfway(int neighbor)
     return (vec2(float(neighbor % 3), float(neighbor / 3)) - 1.0) * 0.5 * fontPixelSize;
 }
 
+// Pixels of lines two pixels wide: all that belong to a full 2x2 square.
+uvec2 fontThick(uvec2 mask)
+{
+    uvec2 next = uvec2((mask.x >> 8u) | (mask.y << 24u), mask.y >> 8u);
+    uvec2 square = mask & (mask >> 1u) & next & (next >> 1u);
+    square |= square << 1u;
+    return square | uvec2(square.x << 8u, (square.y << 8u) | (square.x >> 24u));
+}
+
 // Letters of thin lines: a round pen goes from pixel to pixel and cuts the corners.
 // Returns the distances of four points from its way.
 vec4 fontPen(vec4 px, vec4 py)
 {
     vec4 nearest = vec4(9.0);
     uvec2 mask = fontStyle == kFontOutlined ? fontLow & fontHigh : fontLow | fontHigh;
+    uvec2 thick = fontStyle == kFontOutlined ? fontThick(mask) : uvec2(0u);
     // 5x5 pixels, or 3x3 as a letter without an edge goes no further
     uint todo = 0u;
     for (uint y = 0u; y < 5u; y++)
@@ -222,10 +236,26 @@ vec4 fontPen(vec4 px, vec4 py)
             | ((sides & 0x80u) != 0u ? 0x140u : 0u);
         // a sign with holes, not a line: a diagonal would close the hole
         uint lines = bitCount(around) > 4 ? sides : around & ~covered;
+        // but a wide line has steps on its corners, a diagonal fills them
+        uint steps = 0u;
+        if (thick != uvec2(0u))
+        {
+            uint wide = (((fontRow(thick, y) >> x) & 2u)
+                | (((fontRow(thick, y + 1u) >> x) & 5u) << 3u)
+                | (((fontRow(thick, y + 2u) >> x) & 2u) << 6u));
+            uint up = (sides >> 1u) & 1u, left = (sides >> 3u) & 1u;
+            uint right = (sides >> 5u) & 1u, down = (sides >> 7u) & 1u;
+            steps = ((up ^ left) != 0u && (wide & 0x0Au) != 0u ? 0x001u : 0u)
+                | ((up ^ right) != 0u && (wide & 0x22u) != 0u ? 0x004u : 0u)
+                | ((down ^ left) != 0u && (wide & 0x88u) != 0u ? 0x040u : 0u)
+                | ((down ^ right) != 0u && (wide & 0xA0u) != 0u ? 0x100u : 0u);
+            steps &= around;
+            lines |= steps;
+        }
 
         vec4 qx = (px - float(x) + 2.0) * fontPixelSize.x;
         vec4 qy = (py - float(y) + 2.0) * fontPixelSize.y;
-        if (bitCount(lines) == 2 && bitCount(around) <= 4)
+        if (steps == 0u && bitCount(lines) == 2 && bitCount(around) <= 4)
         {
             vec2 first = fontHalfway(findLSB(lines));
             vec2 last = fontHalfway(findMSB(lines));

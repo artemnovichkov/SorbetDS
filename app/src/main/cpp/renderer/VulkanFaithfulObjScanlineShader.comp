@@ -66,7 +66,9 @@ uint fontLevel(uint engine, uint layer, uint palette, uint color, uint rgb, uint
             continue;
         uint condition = regs[kFontParameters + 11u + i * 2u];
         if (((condition & 0x8000u) == 0u || ((condition ^ rgb) & 0x7FFFu) == 0u)
-            && tile >= (condition >> 16u))
+            && tile >= ((condition >> 16u) & 0x3FFu)
+            && (condition < (1u << 26u)
+                || tile < ((condition >> 16u) & 0x3FFu) + (condition >> 26u)))
             return ((match >> 18u) & 3u) | ((match >> 14u) & 0xCu);
     }
     return 0u;
